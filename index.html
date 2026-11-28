@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2Conti - Monitora il tuo portafoglio investimenti</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --teal: #0d9488;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .btn {
+      border: none;
+      background: transparent;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { color: var(--text); background: #f1f5f9; }
+    .btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #fef2f2; }
+
+    /* Segmented switch per il grafico */
+    .segmented-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .segmented-switch button {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented-switch button:hover {
+      color: var(--text);
+    }
+    .segmented-switch button.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Bottone Info circolare accanto al titolo */
+    .title-with-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: Georgia, serif;
+      font-style: italic;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .info-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: scale(1.06);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+    }
+    .main-grid .card { margin-bottom: 0; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 380px;
+      width: 100%;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #f8fafc;
+    }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .strumento-cell {
+      display: flex;
+      align-items: center;
+    }
+    .filter-pill {
+      font-size: 0.8rem;
+      background: #eff6ff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: none;
+      cursor: pointer;
+    }
+    .filter-pill.visible { display: inline-block; }
+
+    /* Form & Inline Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .inline-amount-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .inline-amount {
+      width: 132px;
+      text-align: right;
+      font-weight: 600;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+    .inline-amount:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+    .inline-target {
+      width: 72px;
+      text-align: right;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      font-size: 0.86rem;
+    }
+    .inline-quote {
+      width: 84px;
+      text-align: right;
+      font-weight: 600;
+      padding: 4px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .inline-quote:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+    .status-toast {
+      font-size: 0.82rem;
+      color: var(--green);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .status-toast.show { opacity: 1; }
+
+    /* Modal / Sovraimpressione Riepilogo Costi */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .modal-header p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .cost-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .cost-stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cost-stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .cost-stat-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  
+
+
+    /* === SINCRONIZZAZIONE CLOUD (GOOGLE SHEETS) === */
+    .cloud-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cloud-status-pill:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .cloud-status-pill.connected {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+    .cloud-status-pill.syncing {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+    .cloud-status-pill.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .cloud-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* === UNIFORMITÀ LARGHEZZA BLOCCHI (DESKTOP & MOBILE) === */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .container,
+    header,
+    .header-actions,
+    .kpi-grid,
+    .kpi-card,
+    .main-grid,
+    #perfWidgetsSection,
+    .card,
+    .table-wrap {
+      min-width: 0;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .main-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+    #perfWidgetsSection {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .card {
+      width: 100%;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-grid,
+      #perfWidgetsSection {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+      .container {
+        width: 100%;
+        max-width: 100%;
+      }
+      header {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      header h1 {
+        font-size: 1.5rem;
+      }
+      header p {
+        font-size: 0.9rem;
+      }
+      .header-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        padding: 5px;
+        gap: 5px;
+      }
+      .controls .btn {
+        width: 100%;
+        text-align: center;
+        padding: 9px 6px;
+        font-size: 0.8rem;
+      }
+      .header-actions > .btn-outline,
+      .header-actions > .cloud-status-pill {
+        width: 100%;
+        text-align: center;
+        padding: 10px 12px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .kpi-card {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px 13px;
+        border-radius: 12px;
+      }
+      .kpi-label {
+        font-size: 0.69rem;
+      }
+      .kpi-value {
+        font-size: 1.08rem;
+        word-break: break-word;
+      }
+      .kpi-sub {
+        font-size: 0.73rem;
+        line-height: 1.3;
+      }
+      .main-grid,
+      #perfWidgetsSection {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100%;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .card {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px 14px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+      .main-grid .card,
+      #perfWidgetsSection .card {
+        margin-bottom: 0;
+      }
+      .card-header {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .card-title {
+        font-size: 1.02rem;
+      }
+      .chart-wrap {
+        width: 100%;
+        height: 290px;
+      }
+      .segmented-switch {
+        width: 100%;
+        display: flex;
+      }
+      .segmented-switch button {
+        flex: 1;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 0.78rem;
+      }
+      .table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      table {
+        font-size: 0.82rem;
+      }
+      th, td {
+        padding: 8px 6px;
+      }
+      .inline-amount {
+        width: 104px;
+        font-size: 16px;
+        padding: 5px 6px;
+      }
+      .inline-target {
+        width: 60px;
+        font-size: 16px;
+        padding: 4px 5px;
+      }
+      .inline-quote {
+        width: 76px;
+        font-size: 16px;
+        padding: 4px 5px;
+      }
+      .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 10px;
+      }
+      .form-grid .form-group {
+        width: 100%;
+      }
+      .form-grid .form-group[style*="span 2"] {
+        grid-column: span 1 !important;
+      }
+      input[type="text"], input[type="number"], input[type="date"], select {
+        width: 100%;
+        font-size: 16px;
+        padding: 10px 10px;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 0.95rem;
+      }
+      .modal-box {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        max-height: 88vh;
+      }
+      .cost-summary-strip {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>2Conti</h1>
+        <p>Per uno sguardo ai 4 spiccioli in portafoglio!</p>
+      </div>
+      <div class="header-actions">
+        <div class="controls" role="tablist">
+          <button class="btn active" data-view="assetClass">Per Asset Class</button>
+          <button class="btn" data-view="strumenti">Per Singolo Strumento</button>
+          <button class="btn" data-view="orizzonte">Per Orizzonte</button>
+          <button class="btn" data-view="target">Attuale vs Target</button>
+        </div>
+        <button type="button" class="cloud-status-pill" id="openCloudModalBtn" title="Configura o sincronizza con Google Sheets (2Conti_DB)">
+          <span class="cloud-dot"></span>
+          <span id="cloudStatusText">Cloud: Locale</span>
+        </button>
+        <button type="button" class="btn-outline" id="syncNowBtn" style="display:none;" title="Ricarica ora i dati dal foglio Google">↻ Sincronizza</button>
+        <button class="btn-outline" id="saveSingleHtmlBtn" title="Scarica una copia HTML aggiornata con tutti i dati e le quotazioni correnti">Salva HTML Aggiornato</button>
+        <button class="btn-outline" id="resetDefaultBtn" title="Ripristina i dati originali di 2Conti.xls">Ripristina Dati Originali</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Patrimonio Totale</div>
+        <div class="kpi-value" id="kpiTotal">€ 63.276,30</div>
+        <div class="kpi-sub" id="kpiCount">7 strumenti censiti (7 attivi)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Asset Class Principale</div>
+        <div class="kpi-value" id="kpiTopAsset">Liquidità Remunerata</div>
+        <div class="kpi-sub" id="kpiTopAssetSub">€ 38.500,00 (60,8% del totale)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Scostamento Max Target</div>
+        <div class="kpi-value" id="kpiMaxGap">+9,8% Liq. Remunerata</div>
+        <div class="kpi-sub" id="kpiMaxGapSub">Eccedenza di € 5.876,69 rispetto al target</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Da Incrementare (Target)</div>
+        <div class="kpi-value" id="kpiToAdd">€ 7.071,55</div>
+        <div class="kpi-sub" id="kpiToAddSub">Somma scostamenti positivi verso target</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" id="chartTitle">Ripartizione per Asset Class</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="filter-pill" id="resetFilter" title="Clicca per rimuovere filtro">Filtro attivo ✕</span>
+            <div class="segmented-switch" id="chartModeSwitch" role="group" aria-label="Modalità visualizzazione etichette grafico">
+              <button type="button" class="active" data-mode="percent">Percentuali (%)</button>
+              <button type="button" data-mode="absolute">Valori Assoluti (€)</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="portfolioChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Confronto con Target</div>
+          <span style="font-size:0.8rem; color:var(--muted);">Target modificabile %</span>
+        </div>
+        <div class="table-wrap">
+          <table id="summaryTable">
+            <thead>
+              <tr>
+                <th>Asset Class</th>
+                <th class="num">Attuale</th>
+                <th class="num">%</th>
+                <th class="num">Target %</th>
+                <th class="num">GAP (€)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="targetWarning" style="margin-top:10px; font-size:0.82rem; color:var(--amber); font-weight:600; display:none;"></div>
+      </div>
+    </section>
+
+    <!-- Tabella Modificabile Dettaglio Strumenti -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="title-with-info">
+            <span class="card-title" id="movementsTitle">Dettaglio e Modifica Importi in Portafoglio</span>
+            <button type="button" class="info-btn" id="openCostModalBtn" title="Visualizza riepilogo costi e fiscalità per Micro Asset-Class" aria-label="Info costi e fiscalità">i</button>
+          </div>
+          <div style="font-size:0.83rem; color:var(--muted); margin-top:2px;">Modifica direttamente gli importi nella colonna <strong>Importo (€)</strong> oppure elimina una voce</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="status-toast" id="editToast">✓ Importo aggiornato</span>
+          <button class="btn-outline" id="exportCsvBtn">Esporta CSV Aggiornato</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="movementsTable">
+          <thead>
+            <tr>
+              <th>Strumento</th>
+              <th>ISIN</th>
+              <th>Macro Asset-Class</th>
+              <th>Micro Asset-Class</th>
+              <th>Orizzonte</th>
+              <th>Data</th>
+              <th class="num">Importo (€)</th>
+              <th class="num">Peso %</th>
+              <th class="num">Azioni</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Widget Dedicati: Performance ETF e Performance Obbligazioni -->
+    <section class="main-grid" id="perfWidgetsSection">
+      <!-- 1. Widget Performance ETF -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:4px;">
+          <div>
+            <div class="card-title">Performance ETF</div>
+            <div id="etfSubInfo" style="font-size:0.8rem; color:var(--muted);">Borsa Italiana (SWDA) al 27/11/2026: € 127,17</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="etfTotGainBadge" class="neg">-€ 106,88 (-2,12%)</span>
+            <button type="button" class="btn-outline" id="refreshEtfBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
+            <div class="segmented-switch" id="etfViewSwitch" role="group" aria-label="Vista Performance ETF">
+              <button type="button" class="active" data-widget-mode="table">Tabella</button>
+              <button type="button" data-widget-mode="chart">Grafico</button>
+            </div>
+          </div>
+        </div>
+        <div style="min-height:20px; margin-bottom:8px; text-align:right;">
+          <span class="status-toast" id="etfRefreshStatus"></span>
+        </div>
+
+        <div id="etfTableContainer">
+          <div class="table-wrap">
+            <table id="etfPerfTable">
+              <thead>
+                <tr>
+                  <th>ETF / ISIN</th>
+                  <th class="num">Prezzo Mercato</th>
+                  <th class="num">Investito</th>
+                  <th class="num">Val. Mercato</th>
+                  <th class="num">Perf. (€ / %)</th>
+                </tr>
+              </thead>
+              <tbody id="etfPerfBody"></tbody>
+            </table>
+          </div>
+          <div id="etfPerfFooter" style="margin-top:12px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:0.82rem; color:var(--muted);">
+            <label style="display:inline-flex; align-items:center; gap:6px;">
+              <span>N. Quote SWDA:</span>
+              <input type="text" inputmode="decimal" id="etfSharesInput" value="38,787091" placeholder="es. 38,787091" style="width:115px; padding:4px 8px; font-size:0.84rem;" />
+            </label>
+            <span id="etfNoteText">PMC implicito: <strong>€ 129,93</strong></span>
+          </div>
+        </div>
+
+        <div id="etfChartContainer" style="display:none; position:relative; height:240px; width:100%;">
+          <canvas id="etfPerfChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Widget Performance Obbligazioni -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:4px;">
+          <div>
+            <div class="card-title">Performance Obbligazioni</div>
+            <div id="bondSubInfo" style="font-size:0.8rem; color:var(--muted);">Quotazioni corso secco MOT al 27/11/2026</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="pos" id="bondTotGainBadge">+€ 91,00 (+0,61%)</span>
+            <button type="button" class="btn-outline" id="refreshBondBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
+            <div class="segmented-switch" id="bondViewSwitch" role="group" aria-label="Vista Performance Obbligazioni">
+              <button type="button" class="active" data-widget-mode="table">Tabella</button>
+              <button type="button" data-widget-mode="chart">Grafico</button>
+            </div>
+          </div>
+        </div>
+        <div style="min-height:20px; margin-bottom:8px; text-align:right;">
+          <span class="status-toast" id="bondRefreshStatus"></span>
+        </div>
+
+        <div id="bondTableContainer">
+          <div class="table-wrap">
+            <table id="bondPerfTable">
+              <thead>
+                <tr>
+                  <th>Titolo / ISIN</th>
+                  <th class="num">Quotaz.</th>
+                  <th class="num">Investito</th>
+                  <th class="num">Val. Mercato</th>
+                  <th class="num">Perf. (€ / %)</th>
+                </tr>
+              </thead>
+              <tbody id="bondPerfBody"></tbody>
+            </table>
+          </div>
+          <div id="bondPerfFooter" style="margin-top:12px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div id="bondChartContainer" style="display:none; position:relative; height:240px; width:100%;">
+          <canvas id="bondPerfChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sezione Aggiunta Nuova Voce in fondo -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">+ Aggiungi Nuova Voce al Portafoglio</div>
+        <span class="status-toast" id="addToast">✓ Voce aggiunta e grafici aggiornati!</span>
+      </div>
+      <form id="addAssetForm" class="form-grid">
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="newNome">Nome Strumento *</label>
+          <input type="text" id="newNome" placeholder="es. ETF S&P 500 o BTP Più" required />
+        </div>
+        <div class="form-group">
+          <label for="newImporto">Importo (€) *</label>
+          <input type="text" inputmode="decimal" id="newImporto" placeholder="es. 5.000,00" required />
+        </div>
+        <div class="form-group">
+          <label for="newMacro">Macro Asset-Class *</label>
+          <select id="newMacro" required>
+            <option value="Azionariato">Azionariato</option>
+            <option value="Obbligazionario">Obbligazionario</option>
+            <option value="Liquidità Remunerata">Liquidità Remunerata</option>
+            <option value="Liquidità Libera">Liquidità Libera</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newMicro">Micro Asset-Class *</label>
+          <select id="newMicro" required></select>
+        </div>
+        <div class="form-group">
+          <label for="newOrizzonte">Orizzonte Temporale</label>
+          <select id="newOrizzonte">
+            <option value="Breve termine">Breve termine</option>
+            <option value="Medio termine">Medio termine</option>
+            <option value="Lungo termine" selected>Lungo termine</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newIsin">ISIN (opzionale)</label>
+          <input type="text" id="newIsin" placeholder="es. IE00B5BMR087" />
+        </div>
+        <div class="form-group">
+          <label for="newData">Data Investimento</label>
+          <input type="date" id="newData" />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" style="width:100%;">Aggiungi Voce</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Modal Sovraimpressione: Riepilogo Costi Micro Asset-Class -->
+  <div class="modal-backdrop" id="costModal" role="dialog" aria-modal="true" aria-labelledby="costModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="costModalTitle">Riepilogo Costi e Fiscalità per Micro Asset-Class</h2>
+          <p>Parametri dal foglio <strong>Costi Micro Asset-Class</strong> di 2Conti.xls e stima impatto annuo sul portafoglio attuale</p>
+        </div>
+        <button type="button" class="modal-close" id="closeCostModalBtn" aria-label="Chiudi finestra">✕</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Micro Asset-Class</th>
+              <th class="num">Ritenuta Fiscale</th>
+              <th class="num">Imposta di Bollo</th>
+              <th class="num">Comm. Gestione (TER)</th>
+              <th class="num">Comm. Ingresso</th>
+              <th class="num">Comm. Uscita</th>
+              <th class="num">Spese Tenuta Conto</th>
+              <th class="num">Costo Annuo Stimato*</th>
+            </tr>
+          </thead>
+          <tbody id="costModalBody"></tbody>
+        </table>
+      </div>
+
+      <div class="cost-summary-strip" id="costSummaryStrip"></div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
+        * Il costo annuo stimato comprende bollo (0,20% annuo o € 34,50 fisso su c/c se giacenza &gt; € 5.000,00), commissioni di gestione (TER) e spese di tenuta conto calcolati sugli importi attualmente inseriti in portafoglio. La ritenuta fiscale (12,50% titoli di Stato, 26,00% altri strumenti) si applica solo sulle plusvalenze/cedole realizzate.
+      </p>
+    </div>
+  </div>
+
+
+  <!-- Modal Sovraimpressione: Configurazione Sincronizzazione Cloud (Google Sheets) -->
+  <div class="modal-backdrop" id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="cloudModalTitle">Sincronizzazione Cloud (Google Sheets)</h2>
+          <p>Collega <strong>2Conti</strong> al tuo foglio <code>2Conti_DB</code> per avere i dati allineati tra PC e smartphone</p>
+        </div>
+        <button type="button" class="modal-close" id="closeCloudModalBtn" aria-label="Chiudi finestra">✕</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-group">
+          <label for="cloudWebAppUrl">URL Applicazione Web Apps Script (termina con /exec)</label>
+          <input type="text" id="cloudWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label for="cloudSecretToken">SECRET_TOKEN (chiave segreta impostata nello script)</label>
+          <input type="password" id="cloudSecretToken" placeholder="Inserisci il tuo SECRET_TOKEN" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--muted);">
+          <input type="checkbox" id="toggleTokenVisibility" style="width:auto;" />
+          <label for="toggleTokenVisibility" style="cursor:pointer;">Mostra token</label>
+        </div>
+
+        <div id="cloudModalFeedback" style="font-size:0.84rem; padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); color:var(--muted);">
+          Stato: nessuna connessione cloud configurata (salvataggio solo locale nel browser).
+        </div>
+
+        <div class="cloud-actions-row">
+          <button type="button" class="btn-primary" id="saveAndPullCloudBtn">Salva e Carica dal Foglio</button>
+          <button type="button" class="btn-outline" id="pushLocalToCloudBtn">Invia Dati Locali al Foglio</button>
+          <button type="button" class="btn-danger" id="disconnectCloudBtn" style="padding:8px 12px; font-size:0.84rem;">Disconnetti Cloud</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:14px; line-height:1.45;">
+        <strong>Nota pratica:</strong> le credenziali vengono salvate nel browser del dispositivo corrente. Se esporti una copia tramite <em>Salva HTML Aggiornato</em>, puoi scegliere se mantenere l'HTML pulito per GitHub (consigliato: inserisci URL e Token una sola volta su PC e una sola volta su smartphone).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    const STORAGE_KEY = "portafoglio_2conti_v2";
+
+    const DEFAULT_TARGETS = {
+      "Liquidità Remunerata": 50.0,
+      "Obbligazionario": 30.0,
+      "Azionariato": 15.0,
+      "Liquidità Libera": 5.0
+    };
+
+    const MICRO_OPTIONS_BY_MACRO = {
+      "Azionariato": [
+        "ETF",
+        "Azione singola",
+        "Fondo comune azionario",
+        "ETC / Materia prima"
+      ],
+      "Obbligazionario": [
+        "BTP",
+        "BOT",
+        "Titolo di Stato estero",
+        "ETF Obbligazionario",
+        "Obbligazione Corporate"
+      ],
+      "Liquidità Remunerata": [
+        "Conto deposito vincolato",
+        "Conto deposito non vincolato",
+        "ETF Monetario"
+      ],
+      "Liquidità Libera": [
+        "Conto corrente",
+        "Contante / Carta prepagata"
+      ]
+    };
+
+    const COSTI_MICRO_ASSET = [
+      {
+        micro: "ETF",
+        ritenuta: "26,00%",
+        bolloPct: 0.20,
+        bolloText: "0,20%",
+        gestionePct: 0.20,
+        gestioneText: "0,20%",
+        ingresso: "0,00%",
+        uscita: "0,00%",
+        tenuta: 0.00,
+        tenutaText: "€ 0,00"
+      },
+      {
+        micro: "BTP",
+        ritenuta: "12,50%",
+        bolloPct: 0.20,
+        bolloText: "0,20%",
+        gestionePct: 0.00,
+        gestioneText: "0,00%",
+        ingresso: "0,00%",
+        uscita: "0,00%",
+        tenuta: 0.00,
+        tenutaText: "€ 0,00"
+      },
+      {
+        micro: "Conto deposito vincolato",
+        ritenuta: "26,00%",
+        bolloPct: 0.20,
+        bolloText: "0,20%",
+        gestionePct: 0.00,
+        gestioneText: "0,00%",
+        ingresso: "0,00%",
+        uscita: "0,00%",
+        tenuta: 0.00,
+        tenutaText: "€ 0,00"
+      },
+      {
+        micro: "Conto deposito non vincolato",
+        ritenuta: "26,00%",
+        bolloPct: 0.20,
+        bolloText: "0,20%",
+        gestionePct: 0.00,
+        gestioneText: "0,00%",
+        ingresso: "0,00%",
+        uscita: "0,00%",
+        tenuta: 0.00,
+        tenutaText: "€ 0,00"
+      },
+      {
+        micro: "Conto corrente",
+        ritenuta: "0,00%",
+        bolloPct: 0,
+        bolloFisso: 34.50,
+        bolloText: "€ 34,50",
+        gestionePct: 0.00,
+        gestioneText: "0,00%",
+        ingresso: "0,00%",
+        uscita: "0,00%",
+        tenuta: 0.00,
+        tenutaText: "€ 0,00"
+      }
+    ];
+
+    const ASSET_COLORS = {
+      "Liquidità Remunerata": "#f59e0b",
+      "Obbligazionario": "#0d9488",
+      "Azionariato": "#2563eb",
+      "Liquidità Libera": "#8b5cf6"
+    };
+
+    const ORIZZONTE_COLORS = {
+      "Breve termine": "#f59e0b",
+      "Medio termine": "#0d9488",
+      "Lungo termine": "#2563eb"
+    };
+
+    const INSTRUMENT_PALETTE = [
+      "#2563eb", "#0d9488", "#f59e0b", "#8b5cf6", "#ec4899",
+      "#10b981", "#f97316", "#6366f1", "#14b8a6", "#eab308", "#ef4444"
+    ];
+
+    const DEFAULT_MOVIMENTI = [
+      { id: 1, nome: "CD BNL Safe 6m - Maggio 2027", importo: 22000.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito vincolato", data: "09/11/2026", orizzonte: "Breve termine" },
+      { id: 2, nome: "CD BNL Safe 3m - Gennaio 2027", importo: 14000.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito vincolato", data: "02/10/2026", orizzonte: "Breve termine" },
+      { id: 3, nome: "BTP Italia SI Giugno 2031", importo: 10000.00, isin: "IT0005713547", macro: "Obbligazionario", micro: "BTP", data: "23/06/2026", orizzonte: "Medio termine" },
+      { id: 4, nome: "iShares Core MSCI World (Acc)", importo: 5039.43, isin: "IE00B4L5Y983", macro: "Azionariato", micro: "ETF", data: "01/11/2026", orizzonte: "Lungo termine" },
+      { id: 5, nome: "BTP Valore Ottobre 2031", importo: 5000.00, isin: "IT0005735201", macro: "Obbligazionario", micro: "BTP", data: "27/10/2026", orizzonte: "Medio termine" },
+      { id: 6, nome: "Conto Corrente BNL", importo: 4736.87, isin: "N/A", macro: "Liquidità Libera", micro: "Conto corrente", data: "24/11/2026", orizzonte: "Breve termine" },
+      { id: 7, nome: "Conto Deposito BBVA", importo: 2500.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito non vincolato", data: "24/11/2026", orizzonte: "Breve termine" }
+    ];
+
+    let movimenti = [];
+    let targets = { ...DEFAULT_TARGETS };
+    let currentView = "assetClass";
+    let chartValueMode = "percent"; // "percent" | "absolute"
+    let activeFilter = null;
+    let chartInstance = null;
+
+    // Formattazione garantita in formato italiano: punto per le migliaia, virgola per i due decimali, simbolo €
+    function fmtNumIt(n) {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? "-" : "";
+      const absFixed = Math.abs(val).toFixed(2);
+      const [intPart, decPart] = absFixed.split(".");
+      const intWithDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return `${sign}${intWithDots},${decPart}`;
+    }
+
+    function fmtEur(n) {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? "-" : "";
+      const absFixed = Math.abs(val).toFixed(2);
+      const [intPart, decPart] = absFixed.split(".");
+      const intWithDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return `${sign}€ ${intWithDots},${decPart}`;
+    }
+
+    function fmtPct(n) {
+      const val = Number(n) || 0;
+      return val.toFixed(1).replace(".", ",") + "%";
+    }
+
+    function parseItalianNumber(str) {
+      if (typeof str === "number") return isNaN(str) ? 0 : str;
+      if (!str) return 0;
+      let cleaned = String(str).replace(/[€\s]/g, "").trim();
+      if (cleaned.includes(",")) {
+        cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+      } else {
+        const dots = (cleaned.match(/\./g) || []).length;
+        if (dots > 1) {
+          cleaned = cleaned.replace(/\./g, "");
+        }
+      }
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : Math.max(0, num);
+    }
+
+    function updateMicroDropdown(macroValue) {
+      const microSelect = document.getElementById("newMicro");
+      const options = MICRO_OPTIONS_BY_MACRO[macroValue] || ["Altro"];
+      microSelect.innerHTML = options
+        .map(opt => `<option value="${opt}">${opt}</option>`)
+        .join("");
+
+      const orizzonteSelect = document.getElementById("newOrizzonte");
+      if (macroValue === "Azionariato") {
+        orizzonteSelect.value = "Lungo termine";
+      } else if (macroValue === "Obbligazionario") {
+        orizzonteSelect.value = "Medio termine";
+      } else {
+        orizzonteSelect.value = "Breve termine";
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.movimenti) && saved.targets) {
+          movimenti = saved.movimenti;
+          targets = { ...DEFAULT_TARGETS, ...saved.targets };
+          customEtfShares = (typeof saved.customEtfShares === "number" && saved.customEtfShares > 0) ? saved.customEtfShares : DEFAULT_ETF_SHARES;
+          if (saved.marketQuotes && typeof saved.marketQuotes === "object") {
+            MARKET_QUOTES_BY_ISIN = { ...DEFAULT_MARKET_QUOTES, ...saved.marketQuotes };
+          }
+          return;
+        }
+      } catch (e) {}
+      movimenti = JSON.parse(JSON.stringify(DEFAULT_MOVIMENTI));
+      targets = { ...DEFAULT_TARGETS };
+      customEtfShares = DEFAULT_ETF_SHARES;
+      MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          movimenti,
+          targets,
+          customEtfShares,
+          marketQuotes: MARKET_QUOTES_BY_ISIN
+        }));
+      } catch (e) {}
+    }
+
+    function saveState() {
+      saveLocalOnly();
+      scheduleCloudPush();
+    }
+    // === SINCRONIZZAZIONE CLOUD GOOGLE SHEETS ===
+    const CLOUD_CFG_KEY = "portafoglio_2conti_cloud_cfg_v1";
+    const DEFAULT_CLOUD_URL = "";
+    const DEFAULT_CLOUD_TOKEN = "";
+
+    let cloudConfig = {
+      url: DEFAULT_CLOUD_URL,
+      token: DEFAULT_CLOUD_TOKEN
+    };
+    let cloudPushTimer = null;
+    let isPullingFromCloud = false;
+
+    function loadCloudConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY));
+        if (saved && typeof saved === "object") {
+          cloudConfig.url = (saved.url || DEFAULT_CLOUD_URL || "").trim();
+          cloudConfig.token = (saved.token || DEFAULT_CLOUD_TOKEN || "").trim();
+          return;
+        }
+      } catch (e) {}
+      cloudConfig.url = (DEFAULT_CLOUD_URL || "").trim();
+      cloudConfig.token = (DEFAULT_CLOUD_TOKEN || "").trim();
+    }
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      } catch (e) {}
+    }
+
+    function isCloudConfigured() {
+      return Boolean(cloudConfig.url && cloudConfig.token);
+    }
+
+    function setCloudBadge(state, label, detailMsg) {
+      const pill = document.getElementById("openCloudModalBtn");
+      const textEl = document.getElementById("cloudStatusText");
+      const syncBtn = document.getElementById("syncNowBtn");
+      const feedback = document.getElementById("cloudModalFeedback");
+
+      if (pill && textEl) {
+        pill.className = "cloud-status-pill" + (state ? " " + state : "");
+        textEl.textContent = label;
+      }
+      if (syncBtn) {
+        syncBtn.style.display = isCloudConfigured() ? "inline-block" : "none";
+      }
+      if (feedback && detailMsg) {
+        feedback.textContent = detailMsg;
+        if (state === "error") {
+          feedback.style.background = "#fef2f2";
+          feedback.style.borderColor = "#fecaca";
+          feedback.style.color = "#b91c1c";
+        } else if (state === "connected") {
+          feedback.style.background = "#f0fdf4";
+          feedback.style.borderColor = "#bbf7d0";
+          feedback.style.color = "#15803d";
+        } else {
+          feedback.style.background = "#f8fafc";
+          feedback.style.borderColor = "var(--border)";
+          feedback.style.color = "var(--muted)";
+        }
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!isCloudConfigured()) {
+        setCloudBadge("", "Cloud: Locale", "Stato: nessuna connessione cloud configurata (salvataggio solo locale).");
+        return false;
+      }
+      setCloudBadge("syncing", "Cloud: Sincronizzo...", "Lettura dati da Google Sheets in corso...");
+      isPullingFromCloud = true;
+      try {
+        const sep = cloudConfig.url.includes("?") ? "&" : "?";
+        const reqUrl = `${cloudConfig.url}${sep}token=${encodeURIComponent(cloudConfig.token)}&_ts=${Date.now()}`;
+        const res = await fetch(reqUrl, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) ? json.error : "Risposta non valida dallo script");
+        }
+
+        const data = json.data || {};
+        if (Array.isArray(data.movimenti) && data.movimenti.length > 0) {
+          movimenti = data.movimenti;
+        }
+        if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
+          targets = { ...DEFAULT_TARGETS, ...data.targets };
+        }
+        if (data.config && typeof data.config === "object") {
+          if (data.config.customEtfShares) {
+            const parsedShares = parseFloat(String(data.config.customEtfShares).replace(",", "."));
+            if (!isNaN(parsedShares) && parsedShares > 0) {
+              customEtfShares = parsedShares;
+              const sharesInp = document.getElementById("etfSharesInput");
+              if (sharesInp) sharesInp.value = String(customEtfShares).replace(".", ",");
+            }
+          }
+          if (data.config.marketQuotes) {
+            try {
+              const parsedQuotes = typeof data.config.marketQuotes === "string"
+                ? JSON.parse(data.config.marketQuotes)
+                : data.config.marketQuotes;
+              if (parsedQuotes && typeof parsedQuotes === "object") {
+                MARKET_QUOTES_BY_ISIN = { ...DEFAULT_MARKET_QUOTES, ...parsedQuotes };
+              }
+            } catch (e) {}
+          }
+        }
+
+        saveLocalOnly();
+        refreshAll();
+        const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        setCloudBadge("connected", `Cloud: Allineato (${nowTime})`, `Connesso a 2Conti_DB. Ultima lettura alle ${nowTime}.`);
+        return true;
+      } catch (err) {
+        setCloudBadge("error", "Cloud: Errore", `Errore sincronizzazione: ${err.message}`);
+        return false;
+      } finally {
+        isPullingFromCloud = false;
+      }
+    }
+
+    async function pushToCloudNow() {
+      if (!isCloudConfigured() || isPullingFromCloud) return false;
+      setCloudBadge("syncing", "Cloud: Salvataggio...", "Invio modifiche a Google Sheets...");
+      try {
+        const payload = {
+          token: cloudConfig.token,
+          data: {
+            movimenti,
+            targets,
+            config: {
+              customEtfShares: customEtfShares ? String(customEtfShares) : "",
+              marketQuotes: JSON.stringify(MARKET_QUOTES_BY_ISIN)
+            }
+          }
+        };
+        const res = await fetch(cloudConfig.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) ? json.error : "Errore scrittura sul foglio");
+        }
+        const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        setCloudBadge("connected", `Cloud: Salvato (${nowTime})`, `Modifiche salvate su 2Conti_DB alle ${nowTime}.`);
+        return true;
+      } catch (err) {
+        setCloudBadge("error", "Cloud: Errore salvataggio", `Errore invio dati: ${err.message}`);
+        return false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!isCloudConfigured() || isPullingFromCloud) return;
+      setCloudBadge("syncing", "Cloud: In coda...", "Modifica rilevata, salvataggio cloud tra 1 secondo...");
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushToCloudNow();
+      }, 900);
+    }
+
+
+    function showToast(id) {
+      const el = document.getElementById(id);
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Colore del bollino sincronizzato con lo spicchio corrispondente della ciambella attiva
+    function getRowDotColor(m) {
+      if (currentView === "strumenti") {
+        const activeMov = movimenti.filter(x => (Number(x.importo) || 0) > 0);
+        const idx = activeMov.findIndex(x => x.id === m.id);
+        return idx >= 0 ? INSTRUMENT_PALETTE[idx % INSTRUMENT_PALETTE.length] : "#cbd5e1";
+      }
+      if (currentView === "orizzonte") {
+        return ORIZZONTE_COLORS[m.orizzonte] || "#64748b";
+      }
+      return ASSET_COLORS[m.macro] || "#64748b";
+    }
+
+    function renderCostModal() {
+      const tbody = document.getElementById("costModalBody");
+      let totalAnnualCost = 0;
+      let totalBolli = 0;
+      let totalTer = 0;
+
+      tbody.innerHTML = COSTI_MICRO_ASSET.map(rule => {
+        const cap = movimenti
+          .filter(m => (m.micro || "").toLowerCase() === rule.micro.toLowerCase())
+          .reduce((s, m) => s + (Number(m.importo) || 0), 0);
+
+        let bolloAnn = 0;
+        if (rule.bolloFisso) {
+          bolloAnn = cap > 5000 ? rule.bolloFisso : 0;
+        } else {
+          bolloAnn = cap * (rule.bolloPct / 100);
+        }
+        const terAnn = cap * (rule.gestionePct / 100);
+        const rowCost = bolloAnn + terAnn + (cap > 0 ? rule.tenuta : 0);
+
+        totalBolli += bolloAnn;
+        totalTer += terAnn;
+        totalAnnualCost += rowCost;
+
+        return `
+          <tr>
+            <td><strong>${rule.micro}</strong><div style="font-size:0.76rem; color:var(--muted);">Investito: ${fmtEur(cap)}</div></td>
+            <td class="num">${rule.ritenuta}</td>
+            <td class="num">${rule.bolloText}</td>
+            <td class="num">${rule.gestioneText}</td>
+            <td class="num">${rule.ingresso}</td>
+            <td class="num">${rule.uscita}</td>
+            <td class="num">${rule.tenutaText}</td>
+            <td class="num"><strong>${fmtEur(rowCost)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalPortfolio = movimenti.reduce((s, m) => s + (Number(m.importo) || 0), 0);
+      const terMedio = totalPortfolio > 0 ? (totalAnnualCost / totalPortfolio) * 100 : 0;
+
+      document.getElementById("costSummaryStrip").innerHTML = `
+        <div>
+          <div class="cost-stat-label">Costi Fissi / Ricorrenti Stimati</div>
+          <div class="cost-stat-val">${fmtEur(totalAnnualCost)} / anno</div>
+          <div class="cost-stat-note">Incidenza annua: ${terMedio.toFixed(2).replace(".", ",")}% sul patrimonio</div>
+        </div>
+        <div>
+          <div class="cost-stat-label">Imposta di Bollo Stimata</div>
+          <div class="cost-stat-val">${fmtEur(totalBolli)} / anno</div>
+          <div class="cost-stat-note">Esente su c/c sotto € 5.000,00 di giacenza</div>
+        </div>
+        <div>
+          <div class="cost-stat-label">Commissioni Gestione (TER)</div>
+          <div class="cost-stat-val">${fmtEur(totalTer)} / anno</div>
+          <div class="cost-stat-note">Relative ai soli fondi/ETF in portafoglio</div>
+        </div>
+      `;
+    }
+
+    function computeAggregates() {
+      const total = movimenti.reduce((acc, m) => acc + (Number(m.importo) || 0), 0);
+      const classes = Object.keys(DEFAULT_TARGETS);
+      const assetClassData = classes.map(label => {
+        const value = movimenti
+          .filter(m => m.macro === label)
+          .reduce((acc, m) => acc + (Number(m.importo) || 0), 0);
+        const pct = total > 0 ? (value / total) * 100 : 0;
+        const targetPct = Number(targets[label]) || 0;
+        const targetVal = total * (targetPct / 100);
+        const gap = targetVal - value;
+        return {
+          label,
+          value,
+          pct,
+          targetPct,
+          targetVal,
+          gap,
+          color: ASSET_COLORS[label] || "#64748b"
+        };
+      });
+      return { total, assetClassData };
+    }
+
+    function updateKPIs(total, assetClassData) {
+      document.getElementById("kpiTotal").textContent = fmtEur(total);
+      const activeCount = movimenti.filter(m => m.importo > 0).length;
+      document.getElementById("kpiCount").textContent = `${movimenti.length} strumenti censiti (${activeCount} attivi)`;
+
+      const sortedByVal = [...assetClassData].sort((a, b) => b.value - a.value);
+      const top = sortedByVal[0];
+      if (top && total > 0) {
+        document.getElementById("kpiTopAsset").textContent = top.label;
+        document.getElementById("kpiTopAssetSub").textContent = `${fmtEur(top.value)} (${fmtPct(top.pct)} del totale)`;
+      } else {
+        document.getElementById("kpiTopAsset").textContent = "—";
+        document.getElementById("kpiTopAssetSub").textContent = "Nessun importo inserito";
+      }
+
+      const sortedByDiff = [...assetClassData].sort((a, b) => Math.abs(b.pct - b.targetPct) - Math.abs(a.pct - a.targetPct));
+      const maxDiffItem = sortedByDiff[0];
+      if (maxDiffItem && total > 0) {
+        const diffPct = maxDiffItem.pct - maxDiffItem.targetPct;
+        const sign = diffPct > 0 ? "+" : "";
+        document.getElementById("kpiMaxGap").textContent = `${sign}${diffPct.toFixed(1).replace(".", ",")}% ${maxDiffItem.label}`;
+        const absEur = Math.abs(maxDiffItem.gap);
+        document.getElementById("kpiMaxGapSub").textContent = diffPct >= 0
+          ? `Eccedenza di ${fmtEur(absEur)} rispetto al ${fmtPct(maxDiffItem.targetPct)}`
+          : `Sotto target di ${fmtEur(absEur)} rispetto al ${fmtPct(maxDiffItem.targetPct)}`;
+      }
+
+      const toAdd = assetClassData.filter(d => d.gap > 0).reduce((s, d) => s + d.gap, 0);
+      document.getElementById("kpiToAdd").textContent = fmtEur(toAdd);
+      const positiveNames = assetClassData.filter(d => d.gap > 0.01).map(d => `${d.label}: ${fmtEur(d.gap)}`).join(" • ");
+      document.getElementById("kpiToAddSub").textContent = positiveNames || "Portafoglio allineato ai target";
+    }
+
+    function renderSummaryTable(assetClassData) {
+      const tbody = document.querySelector("#summaryTable tbody");
+      tbody.innerHTML = assetClassData.map(item => {
+        const gapClass = item.gap > 0.005 ? "pos" : (item.gap < -0.005 ? "neg" : "");
+        const gapPrefix = item.gap > 0.005 ? "+" : "";
+        return `
+          <tr>
+            <td><span class="dot" style="background:${item.color}"></span><strong>${item.label}</strong></td>
+            <td class="num">${fmtEur(item.value)}</td>
+            <td class="num">${fmtPct(item.pct)}</td>
+            <td class="num">
+              <input type="number" class="inline-target" step="0.5" min="0" max="100"
+                     data-target-label="${item.label}" value="${item.targetPct}" /> %
+            </td>
+            <td class="num ${gapClass}">${gapPrefix}${fmtEur(item.gap)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const targetSum = assetClassData.reduce((s, d) => s + d.targetPct, 0);
+      const warn = document.getElementById("targetWarning");
+      if (Math.abs(targetSum - 100) > 0.05) {
+        warn.style.display = "block";
+        warn.textContent = `⚠ Attenzione: la somma dei target è ${targetSum.toFixed(1).replace(".", ",")}% (dovrebbe essere 100%).`;
+      } else {
+        warn.style.display = "none";
+      }
+
+      tbody.querySelectorAll(".inline-target").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const lbl = e.target.dataset.targetLabel;
+          targets[lbl] = Math.max(0, parseFloat(e.target.value) || 0);
+          saveState();
+          refreshAll();
+        });
+      });
+    }
+
+    function renderMovementsTable(total) {
+      const tbody = document.querySelector("#movementsTable tbody");
+      const filtered = activeFilter
+        ? movimenti.filter(m => m.macro === activeFilter || m.orizzonte === activeFilter || m.nome === activeFilter)
+        : movimenti;
+
+      document.getElementById("movementsTitle").textContent = activeFilter
+        ? `Dettaglio e Modifica Importi (${activeFilter})`
+        : "Dettaglio e Modifica Importi in Portafoglio";
+
+      const pill = document.getElementById("resetFilter");
+      if (activeFilter) {
+        pill.textContent = `Filtro: ${activeFilter} ✕`;
+        pill.classList.add("visible");
+      } else {
+        pill.classList.remove("visible");
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const peso = total > 0 ? (m.importo / total) * 100 : 0;
+        const dotColor = getRowDotColor(m);
+        return `
+          <tr>
+            <td>
+              <div class="strumento-cell">
+                <span class="dot" style="background:${dotColor}"></span>
+                <strong>${m.nome}</strong>
+              </div>
+            </td>
+            <td><code>${m.isin || "N/A"}</code></td>
+            <td>${m.macro}</td>
+            <td>${m.micro}</td>
+            <td>${m.orizzonte}</td>
+            <td>${m.data}</td>
+            <td class="num">
+              <span class="inline-amount-wrap">
+                <span style="color:var(--muted); font-weight:600;">€</span>
+                <input type="text" inputmode="decimal" class="inline-amount"
+                       data-id="${m.id}" value="${fmtNumIt(m.importo)}" />
+              </span>
+            </td>
+            <td class="num">${fmtPct(peso)}</td>
+            <td class="num">
+              <button class="btn-danger" data-delete-id="${m.id}" title="Elimina voce">Elimina</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".inline-amount").forEach(inp => {
+        inp.addEventListener("focus", (e) => {
+          e.target.select();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.target.blur();
+          }
+        });
+        inp.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.id);
+          const newVal = parseItalianNumber(e.target.value);
+          const item = movimenti.find(x => x.id === id);
+          if (item) {
+            item.importo = newVal;
+            e.target.value = fmtNumIt(newVal);
+            saveState();
+            showToast("editToast");
+            refreshAll();
+          }
+        });
+      });
+
+      tbody.querySelectorAll("[data-delete-id]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = Number(e.target.dataset.deleteId);
+          movimenti = movimenti.filter(x => x.id !== id);
+          saveState();
+          refreshAll();
+        });
+      });
+    }
+
+    // Plugin custom per mostrare al centro della ciambella il totale o il valore dello spicchio selezionato
+    const doughnutCenterPlugin = {
+      id: "doughnutCenterText",
+      afterDraw(chart) {
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || meta.data.length === 0) return;
+
+        const { ctx } = chart;
+        const centerX = meta.data[0].x;
+        const centerY = meta.data[0].y;
+        const innerRadius = meta.data[0].innerRadius || 0;
+        if (innerRadius <= 0) return;
+
+        const cfg = chart.options.plugins.doughnutCenterText || {};
+        const mainText = cfg.mainText || "";
+        const subText = cfg.subText || "";
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const maxTextWidth = innerRadius * 1.75;
+
+        // Valore principale in € centrato
+        ctx.fillStyle = "#0f172a";
+        let fontSize = 18;
+        ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+        while (fontSize > 11 && ctx.measureText(mainText).width > maxTextWidth) {
+          fontSize -= 1;
+          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+        }
+        ctx.fillText(mainText, centerX, centerY + (subText ? -7 : 0));
+
+        // Sottotitolo con quota % quando uno spicchio è selezionato
+        if (subText) {
+          ctx.fillStyle = "#2563eb";
+          ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText(subText, centerX, centerY + 13);
+        }
+
+        ctx.restore();
+      }
+    };
+
+    function buildChart(total, assetClassData) {
+      const ctx = document.getElementById("portfolioChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+
+      let labels = [], datasets = [];
+      let primaryValues = [];
+
+      if (currentView === "target") {
+        document.getElementById("chartTitle").textContent = "Confronto Allocazione Attuale vs Target";
+        labels = assetClassData.map(d => d.label);
+        primaryValues = assetClassData.map(d => d.value);
+        datasets = [
+          {
+            label: "Attuale",
+            data: primaryValues,
+            backgroundColor: assetClassData.map(d => d.color),
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            hoverOffset: 8
+          },
+          {
+            label: "Target",
+            data: assetClassData.map(d => d.targetVal),
+            backgroundColor: assetClassData.map(d => d.color + "88"),
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            hoverOffset: 6
+          }
+        ];
+      } else {
+        let colors = [];
+        if (currentView === "assetClass") {
+          document.getElementById("chartTitle").textContent = "Ripartizione per Asset Class";
+          const nonZero = assetClassData.filter(d => d.value > 0);
+          labels = nonZero.map(d => d.label);
+          primaryValues = nonZero.map(d => d.value);
+          colors = nonZero.map(d => d.color);
+        } else if (currentView === "strumenti") {
+          document.getElementById("chartTitle").textContent = "Ripartizione per Singolo Strumento";
+          const activeMov = movimenti.filter(m => m.importo > 0);
+          labels = activeMov.map(m => m.nome);
+          primaryValues = activeMov.map(m => m.importo);
+          colors = activeMov.map((_, i) => INSTRUMENT_PALETTE[i % INSTRUMENT_PALETTE.length]);
+        } else if (currentView === "orizzonte") {
+          document.getElementById("chartTitle").textContent = "Ripartizione per Orizzonte Temporale";
+          const groups = {};
+          movimenti.filter(m => m.importo > 0).forEach(m => {
+            groups[m.orizzonte] = (groups[m.orizzonte] || 0) + m.importo;
+          });
+          labels = Object.keys(groups);
+          primaryValues = Object.values(groups);
+          colors = labels.map(lbl => ORIZZONTE_COLORS[lbl] || "#64748b");
+        }
+
+        datasets = [{
+          data: primaryValues,
+          backgroundColor: colors,
+          borderColor: "#ffffff",
+          borderWidth: 2,
+          hoverOffset: 10
+        }];
+      }
+
+      // Calcolo testo centrale: totale investito oppure valore dello spicchio selezionato
+      let centerTopLabel = "Totale Investito";
+      let centerMainText = fmtEur(total);
+      let centerSubText = "";
+
+      if (activeFilter) {
+        const selectedIdx = labels.indexOf(activeFilter);
+        if (selectedIdx >= 0) {
+          const sliceVal = primaryValues[selectedIdx] || 0;
+          const slicePct = total > 0 ? (sliceVal / total) * 100 : 0;
+          centerTopLabel = activeFilter;
+          centerMainText = fmtEur(sliceVal);
+          centerSubText = `${fmtPct(slicePct)} del totale`;
+        }
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets
+        },
+        plugins: [doughnutCenterPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: currentView === "target" ? "48%" : "58%",
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedLabel = labels[idx];
+              activeFilter = (activeFilter === clickedLabel) ? null : clickedLabel;
+              refreshAll();
+            }
+          },
+          plugins: {
+            doughnutCenterText: {
+              topLabel: centerTopLabel,
+              mainText: centerMainText,
+              subText: centerSubText
+            },
+            datalabels: {
+              color: "#ffffff",
+              font: { weight: "bold", size: currentView === "target" ? 10 : 12 },
+              textShadowBlur: 4,
+              textShadowColor: "rgba(0, 0, 0, 0.5)",
+              formatter: (value) => {
+                if (total <= 0 || value <= 0) return "";
+                const pct = (value / total) * 100;
+                if (pct < 3.5) return "";
+                return chartValueMode === "percent" ? fmtPct(pct) : fmtEur(value);
+              }
+            },
+            legend: {
+              position: "bottom",
+              labels: { padding: 14, usePointStyle: true, font: { size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed;
+                  const pct = total > 0 ? fmtPct((val / total) * 100) : "0,0%";
+                  const seriesPrefix = currentView === "target" ? `${ctx.dataset.label} - ` : "";
+                  return chartValueMode === "percent"
+                    ? ` ${seriesPrefix}${ctx.label}: ${pct} (${fmtEur(val)})`
+                    : ` ${seriesPrefix}${ctx.label}: ${fmtEur(val)} (${pct})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+
+    // Quotazioni di mercato incorporate nel file singolo (modificabili direttamente e salvate automaticamente)
+    const DEFAULT_MARKET_QUOTES = {
+      "IT0005713547": { price: 100.07, date: "27/11/2026", type: "bond" },
+      "IT0005735201": { price: 101.68, date: "27/11/2026", type: "bond" },
+      "IE00B4L5Y983": { price: 127.17, date: "27/11/2026", type: "etf" }
+    };
+
+    let MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
+
+    const DEFAULT_ETF_SHARES = 38.787091;
+    let customEtfShares = DEFAULT_ETF_SHARES;
+    let etfWidgetMode = "table";  // "table" | "chart"
+    let bondWidgetMode = "table"; // "table" | "chart"
+    let etfChartInstance = null;
+    let bondChartInstance = null;
+
+    function showRefreshStatus(targetScope, success) {
+      const statusId = targetScope === "bond" ? "bondRefreshStatus" : "etfRefreshStatus";
+      const el = document.getElementById(statusId);
+      if (!el) return;
+      el.textContent = success ? "✓ Aggiornamento effettuato" : "✕ Aggiornamento non riuscito";
+      el.style.color = success ? "var(--green)" : "var(--red)";
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function applyInlineQuotesAndRefresh(targetScope) {
+      try {
+        const selector = targetScope === "bond"
+          ? "#bondPerfBody .inline-quote"
+          : "#etfPerfBody .inline-quote";
+        const inputs = document.querySelectorAll(selector);
+        const todayStr = new Date().toLocaleDateString("it-IT");
+        let validCount = 0;
+
+        inputs.forEach(inp => {
+          const isin = inp.dataset.isin;
+          const parsed = parseItalianNumber(inp.value);
+          if (isin && parsed > 0) {
+            const prev = MARKET_QUOTES_BY_ISIN[isin] || { type: targetScope };
+            const changed = Math.abs((prev.price || 0) - parsed) > 0.00001;
+            MARKET_QUOTES_BY_ISIN[isin] = {
+              ...prev,
+              price: parsed,
+              date: changed ? todayStr : (prev.date || todayStr)
+            };
+            validCount++;
+          }
+        });
+
+        if (validCount === 0 && inputs.length > 0) {
+          showRefreshStatus(targetScope, false);
+          return;
+        }
+
+        saveState();
+        renderPerformanceWidgets();
+        showRefreshStatus(targetScope, true);
+      } catch (e) {
+        showRefreshStatus(targetScope, false);
+      }
+    }
+
+    function buildPerfBarChart(existingChart, canvasId, labels, investedVals, marketVals) {
+      if (existingChart) existingChart.destroy();
+      const ctx = document.getElementById(canvasId).getContext("2d");
+
+      const allVals = [...investedVals, ...marketVals].filter(v => v > 0);
+      const minVal = allVals.length > 0 ? Math.min(...allVals) : 0;
+      const maxVal = allVals.length > 0 ? Math.max(...allVals) : 100;
+      const suggestedMin = minVal > 0 ? Math.max(0, Math.floor((minVal * 0.92) / 100) * 100) : 0;
+      const suggestedMax = maxVal > 0 ? Math.ceil((maxVal * 1.05) / 100) * 100 : 100;
+
+      const marketColors = marketVals.map((mVal, i) => {
+        const diff = mVal - investedVals[i];
+        if (diff > 0.005) return "#16a34a";
+        if (diff < -0.005) return "#dc2626";
+        return "#2563eb";
+      });
+
+      return new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Investito",
+              data: investedVals,
+              backgroundColor: "#94a3b8",
+              borderRadius: 6,
+              barPercentage: 0.65,
+              categoryPercentage: 0.6
+            },
+            {
+              label: "Valore di Mercato",
+              data: marketVals,
+              backgroundColor: marketColors,
+              borderRadius: 6,
+              barPercentage: 0.65,
+              categoryPercentage: 0.6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 22, right: 12, left: 4, bottom: 0 }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { size: 11, weight: "600" },
+                color: "#334155"
+              }
+            },
+            y: {
+              min: suggestedMin,
+              max: suggestedMax,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                font: { size: 11 },
+                color: "#64748b",
+                callback: (val) => fmtEur(val).replace(",00", "")
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { usePointStyle: true, padding: 14, font: { size: 12 } }
+            },
+            datalabels: {
+              anchor: "end",
+              align: "top",
+              offset: 2,
+              color: "#0f172a",
+              font: { size: 11, weight: "700" },
+              formatter: (val, context) => {
+                if (context.datasetIndex === 1) {
+                  const inv = investedVals[context.dataIndex] || 0;
+                  if (inv > 0) {
+                    const pct = ((val - inv) / inv) * 100;
+                    const sign = pct > 0.005 ? "+" : "";
+                    return `${fmtEur(val)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+                  }
+                }
+                return fmtEur(val);
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y;
+                  if (ctx.datasetIndex === 1) {
+                    const inv = investedVals[ctx.dataIndex] || 0;
+                    const diff = val - inv;
+                    const pct = inv > 0 ? (diff / inv) * 100 : 0;
+                    const sign = diff > 0.005 ? "+" : "";
+                    return ` Valore di Mercato: ${fmtEur(val)} (${sign}${fmtEur(diff)} / ${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+                  }
+                  return ` Investito: ${fmtEur(val)}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPerformanceWidgets() {
+      // 1. ETF (primo widget)
+      const etfs = movimenti.filter(m => m.micro === "ETF" || (m.macro === "Azionariato" && m.micro !== "Azione singola"));
+      const etfBody = document.getElementById("etfPerfBody");
+      const etfBadge = document.getElementById("etfTotGainBadge");
+      const etfFooter = document.getElementById("etfPerfFooter");
+      const etfNoteText = document.getElementById("etfNoteText");
+      const etfSubInfo = document.getElementById("etfSubInfo");
+
+      let totEtfInv = 0;
+      let totEtfMkt = 0;
+      const etfChartLabels = [];
+      const etfChartInv = [];
+      const etfChartMkt = [];
+      let latestEtfPrice = 127.17;
+      let latestEtfDate = "27/11/2026";
+
+      etfBody.innerHTML = etfs.map(e => {
+        const q = MARKET_QUOTES_BY_ISIN[e.isin] || { price: 127.17, date: "27/11/2026" };
+        latestEtfPrice = q.price;
+        latestEtfDate = q.date || "27/11/2026";
+        const inv = Number(e.importo) || 0;
+        const hasShares = typeof customEtfShares === "number" && customEtfShares > 0;
+        const mktVal = hasShares ? customEtfShares * q.price : 0;
+
+        totEtfInv += inv;
+        totEtfMkt += mktVal;
+        etfChartLabels.push(e.nome.replace(" (Acc)", ""));
+        etfChartInv.push(inv);
+        etfChartMkt.push(mktVal);
+
+        const priceInputHtml = `
+          <span class="inline-amount-wrap">
+            <span style="color:var(--muted); font-weight:600;">€</span>
+            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${e.isin}" value="${fmtNumIt(q.price)}" title="Modifica prezzo di mercato" />
+          </span>
+        `;
+
+        if (hasShares) {
+          const diff = mktVal - inv;
+          const pct = inv > 0 ? (diff / inv) * 100 : 0;
+          const sign = diff > 0.005 ? "+" : "";
+          const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
+
+          return `
+            <tr>
+              <td><strong>${e.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${e.isin}</code> • ${customEtfShares.toFixed(6).replace(/\.?0+$/, "").replace(".", ",")} quote</div></td>
+              <td class="num">${priceInputHtml}</td>
+              <td class="num">${fmtEur(inv)}</td>
+              <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
+              <td class="num ${cls}">${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)</td>
+            </tr>
+          `;
+        } else {
+          return `
+            <tr>
+              <td><strong>${e.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${e.isin}</code></div></td>
+              <td class="num">${priceInputHtml}</td>
+              <td class="num">${fmtEur(inv)}</td>
+              <td class="num" style="color:var(--muted);">—</td>
+              <td class="num" style="color:var(--muted);">—</td>
+            </tr>
+          `;
+        }
+      }).join("");
+
+      etfSubInfo.textContent = `Borsa Italiana (SWDA) al ${latestEtfDate}: ${fmtEur(latestEtfPrice)} (prezzo modificabile)`;
+
+      if (typeof customEtfShares === "number" && customEtfShares > 0) {
+        const totEtfDiff = totEtfMkt - totEtfInv;
+        const totEtfPct = totEtfInv > 0 ? (totEtfDiff / totEtfInv) * 100 : 0;
+        const eSign = totEtfDiff > 0.005 ? "+" : "";
+        const eCls = totEtfDiff > 0.005 ? "pos" : (totEtfDiff < -0.005 ? "neg" : "");
+        etfBadge.textContent = `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`;
+        etfBadge.className = eCls;
+
+        const pmc = totEtfInv / customEtfShares;
+        etfFooter.innerHTML = `
+          <span>Totale Investito: <strong>${fmtEur(totEtfInv)}</strong> • Valore di Mercato: <strong>${fmtEur(totEtfMkt)}</strong></span>
+          <span>Plus/Minusvalenza: <strong class="${eCls}">${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)</strong></span>
+        `;
+        etfNoteText.innerHTML = `PMC implicito: <strong>${fmtEur(pmc)}</strong>`;
+      } else {
+        etfBadge.textContent = "—";
+        etfBadge.className = "";
+        etfFooter.innerHTML = `
+          <span>Totale Investito: <strong>${fmtEur(totEtfInv)}</strong> • Valore di Mercato: <strong>—</strong></span>
+          <span>Plus/Minusvalenza: <strong>—</strong></span>
+        `;
+        etfNoteText.innerHTML = ``;
+      }
+
+      if (etfWidgetMode === "chart") {
+        document.getElementById("etfTableContainer").style.display = "none";
+        document.getElementById("etfChartContainer").style.display = "block";
+        etfChartInstance = buildPerfBarChart(etfChartInstance, "etfPerfChart", etfChartLabels, etfChartInv, etfChartMkt);
+      } else {
+        document.getElementById("etfTableContainer").style.display = "block";
+        document.getElementById("etfChartContainer").style.display = "none";
+      }
+
+      // 2. Obbligazioni (secondo widget, quotazioni modificabili inline)
+      const bonds = movimenti.filter(m => m.macro === "Obbligazionario");
+      let totBondInv = 0;
+      let totBondClean = 0;
+      const bondChartLabels = [];
+      const bondChartInv = [];
+      const bondChartMkt = [];
+      let latestBondDate = "27/11/2026";
+
+      const bondBody = document.getElementById("bondPerfBody");
+      bondBody.innerHTML = bonds.map(b => {
+        const q = MARKET_QUOTES_BY_ISIN[b.isin] || { price: 100.00, date: "27/11/2026" };
+        latestBondDate = q.date || latestBondDate;
+        const inv = Number(b.importo) || 0;
+        const mktVal = inv * (q.price / 100.0);
+        const diff = mktVal - inv;
+        const pct = inv > 0 ? (diff / inv) * 100 : 0;
+
+        totBondInv += inv;
+        totBondClean += mktVal;
+        bondChartLabels.push(b.nome);
+        bondChartInv.push(inv);
+        bondChartMkt.push(mktVal);
+
+        const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
+        const sign = diff > 0.005 ? "+" : "";
+
+        return `
+          <tr>
+            <td><strong>${b.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${b.isin}</code></div></td>
+            <td class="num">
+              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${b.isin}" value="${fmtNumIt(q.price)}" title="Modifica quotazione corso secco" />
+            </td>
+            <td class="num">${fmtEur(inv)}</td>
+            <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
+            <td class="num ${cls}">${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("bondSubInfo").textContent = `Quotazioni corso secco MOT al ${latestBondDate} (modificabili)`;
+
+      const totBondDiff = totBondClean - totBondInv;
+      const totBondPct = totBondInv > 0 ? (totBondDiff / totBondInv) * 100 : 0;
+      const bondBadge = document.getElementById("bondTotGainBadge");
+      const bSign = totBondDiff > 0.005 ? "+" : "";
+      bondBadge.textContent = `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`;
+      bondBadge.className = totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "");
+
+      document.getElementById("bondPerfFooter").innerHTML = `
+        <span>Totale Investito: <strong>${fmtEur(totBondInv)}</strong> • Valore di Mercato: <strong>${fmtEur(totBondClean)}</strong></span>
+        <span>Plus/Minusvalenza: <strong class="${totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "")}">${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)</strong></span>
+      `;
+
+      if (bondWidgetMode === "chart") {
+        document.getElementById("bondTableContainer").style.display = "none";
+        document.getElementById("bondChartContainer").style.display = "block";
+        bondChartInstance = buildPerfBarChart(bondChartInstance, "bondPerfChart", bondChartLabels, bondChartInv, bondChartMkt);
+      } else {
+        document.getElementById("bondTableContainer").style.display = "block";
+        document.getElementById("bondChartContainer").style.display = "none";
+      }
+
+      // Bind inline quote inputs (Enter o uscita campo -> ricalcola)
+      document.querySelectorAll(".inline-quote").forEach(inp => {
+        inp.addEventListener("focus", (e) => e.target.select());
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") e.target.blur();
+        });
+        inp.addEventListener("change", (e) => {
+          const scope = e.target.dataset.scope;
+          applyInlineQuotesAndRefresh(scope);
+        });
+      });
+    }
+
+    function refreshAll() {
+      const { total, assetClassData } = computeAggregates();
+      updateKPIs(total, assetClassData);
+      renderSummaryTable(assetClassData);
+      renderMovementsTable(total);
+      buildChart(total, assetClassData);
+      renderPerformanceWidgets();
+    }
+
+    // Switch modalità etichette grafico (Percentuali vs Valori Assoluti)
+    document.querySelectorAll("#chartModeSwitch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#chartModeSwitch button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        chartValueMode = btn.dataset.mode;
+        refreshAll();
+      });
+    });
+
+    // Gestione Modal Info Costi
+    const costModal = document.getElementById("costModal");
+    document.getElementById("openCostModalBtn").addEventListener("click", () => {
+      renderCostModal();
+      costModal.classList.add("open");
+    });
+    document.getElementById("closeCostModalBtn").addEventListener("click", () => {
+      costModal.classList.remove("open");
+    });
+    costModal.addEventListener("click", (e) => {
+      if (e.target === costModal) costModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && costModal.classList.contains("open")) {
+        costModal.classList.remove("open");
+      }
+    });
+
+    // Cambio dinamico opzioni Micro Asset-Class
+    document.getElementById("newMacro").addEventListener("change", (e) => {
+      updateMicroDropdown(e.target.value);
+    });
+
+    // Formattazione automatica input nuovo importo al blur
+    const newImportoInput = document.getElementById("newImporto");
+    newImportoInput.addEventListener("blur", (e) => {
+      if (e.target.value.trim() !== "") {
+        const parsed = parseItalianNumber(e.target.value);
+        e.target.value = fmtNumIt(parsed);
+      }
+    });
+
+    // Aggiunta nuova voce
+    document.getElementById("addAssetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("newNome").value.trim();
+      const importo = parseItalianNumber(document.getElementById("newImporto").value);
+      const macro = document.getElementById("newMacro").value;
+      const micro = document.getElementById("newMicro").value;
+      const orizzonte = document.getElementById("newOrizzonte").value;
+      const isin = document.getElementById("newIsin").value.trim() || "N/A";
+      const rawDate = document.getElementById("newData").value;
+
+      let formattedDate = new Date().toLocaleDateString("it-IT");
+      if (rawDate) {
+        const [y, m, d] = rawDate.split("-");
+        formattedDate = `${d}/${m}/${y}`;
+      }
+
+      if (!nome || isNaN(importo) || importo < 0) return;
+
+      const nextId = movimenti.length > 0 ? Math.max(...movimenti.map(m => m.id)) + 1 : 1;
+      movimenti.unshift({
+        id: nextId,
+        nome,
+        importo,
+        isin,
+        macro,
+        micro,
+        data: formattedDate,
+        orizzonte
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById("newMacro").value = "Azionariato";
+      document.getElementById("etfSharesInput").addEventListener("input", (e) => {
+      const raw = e.target.value.trim();
+      if (!raw) {
+        customEtfShares = null;
+      } else {
+        const val = parseItalianNumber(raw);
+        customEtfShares = val > 0 ? val : null;
+      }
+      renderPerformanceWidgets();
+    });
+    updateMicroDropdown("Azionariato");
+      showToast("addToast");
+      refreshAll();
+    });
+
+    // Navigazione viste
+    document.querySelectorAll(".controls .btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".controls .btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentView = btn.dataset.view;
+        activeFilter = null;
+        refreshAll();
+      });
+    });
+
+    document.getElementById("resetFilter").addEventListener("click", () => {
+      activeFilter = null;
+      refreshAll();
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      movimenti = JSON.parse(JSON.stringify(DEFAULT_MOVIMENTI));
+      targets = { ...DEFAULT_TARGETS };
+      customEtfShares = DEFAULT_ETF_SHARES;
+      MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
+      document.getElementById("etfSharesInput").value = "38,787091";
+      activeFilter = null;
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById("saveSingleHtmlBtn").addEventListener("click", () => {
+      let sourceHtml = document.documentElement.outerHTML;
+      sourceHtml = "<!DOCTYPE html>\n" + sourceHtml;
+      sourceHtml = sourceHtml.replace(
+        /const DEFAULT_MOVIMENTI = \[([\s\S]*?)\];/,
+        `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`
+      );
+      sourceHtml = sourceHtml.replace(
+        /const DEFAULT_TARGETS = \{([\s\S]*?)\};/,
+        `const DEFAULT_TARGETS = ${JSON.stringify(targets, null, 6)};`
+      );
+      sourceHtml = sourceHtml.replace(
+        /const DEFAULT_MARKET_QUOTES = \{([\s\S]*?)\};/,
+        `const DEFAULT_MARKET_QUOTES = ${JSON.stringify(MARKET_QUOTES_BY_ISIN, null, 6)};`
+      );
+      if (typeof customEtfShares === "number" && customEtfShares > 0) {
+        sourceHtml = sourceHtml.replace(
+          /const DEFAULT_ETF_SHARES = [0-9.]+;/,
+          `const DEFAULT_ETF_SHARES = ${customEtfShares};`
+        );
+      }
+      const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "2Conti.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Esportazione CSV con formattazione italiana e simbolo €
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Strumento", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
+      const rows = movimenti.map(m => [
+        `"${m.nome.replace(/"/g, '""')}"`,
+        `"${fmtEur(m.importo)}"`,
+        `"${m.isin}"`,
+        `"${m.macro}"`,
+        `"${m.micro}"`,
+        `"${m.data}"`,
+        `"${m.orizzonte}"`
+      ].join(";"));
+      const csv = [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "portafoglio_aggiornato.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("refreshEtfBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("etf"));
+    document.getElementById("refreshBondBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("bond"));
+
+    document.querySelectorAll("#etfViewSwitch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#etfViewSwitch button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        etfWidgetMode = btn.dataset.widgetMode;
+        renderPerformanceWidgets();
+      });
+    });
+
+    document.querySelectorAll("#bondViewSwitch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bondViewSwitch button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        bondWidgetMode = btn.dataset.widgetMode;
+        renderPerformanceWidgets();
+      });
+    });
+
+    document.getElementById("etfSharesInput").addEventListener("input", (e) => {
+      const raw = e.target.value.trim();
+      if (!raw) {
+        customEtfShares = null;
+      } else {
+        const val = parseItalianNumber(raw);
+        customEtfShares = val > 0 ? val : null;
+      }
+      saveState();
+      renderPerformanceWidgets();
+    });
+    // Eventi Modal Sincronizzazione Cloud
+    const cloudModal = document.getElementById("cloudModal");
+    document.getElementById("openCloudModalBtn").addEventListener("click", () => {
+      document.getElementById("cloudWebAppUrl").value = cloudConfig.url || "";
+      document.getElementById("cloudSecretToken").value = cloudConfig.token || "";
+      cloudModal.classList.add("open");
+    });
+    document.getElementById("closeCloudModalBtn").addEventListener("click", () => {
+      cloudModal.classList.remove("open");
+    });
+    cloudModal.addEventListener("click", (e) => {
+      if (e.target === cloudModal) cloudModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && cloudModal.classList.contains("open")) {
+        cloudModal.classList.remove("open");
+      }
+    });
+    document.getElementById("toggleTokenVisibility").addEventListener("change", (e) => {
+      document.getElementById("cloudSecretToken").type = e.target.checked ? "text" : "password";
+    });
+    document.getElementById("saveAndPullCloudBtn").addEventListener("click", async () => {
+      cloudConfig.url = document.getElementById("cloudWebAppUrl").value.trim();
+      cloudConfig.token = document.getElementById("cloudSecretToken").value.trim();
+      saveCloudConfig();
+      const ok = await pullFromCloud();
+      if (ok) {
+        setTimeout(() => cloudModal.classList.remove("open"), 700);
+      }
+    });
+    document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
+      cloudConfig.url = document.getElementById("cloudWebAppUrl").value.trim();
+      cloudConfig.token = document.getElementById("cloudSecretToken").value.trim();
+      saveCloudConfig();
+      await pushToCloudNow();
+    });
+    document.getElementById("disconnectCloudBtn").addEventListener("click", () => {
+      cloudConfig = { url: "", token: "" };
+      saveCloudConfig();
+      document.getElementById("cloudWebAppUrl").value = "";
+      document.getElementById("cloudSecretToken").value = "";
+      setCloudBadge("", "Cloud: Locale", "Connessione cloud rimossa. Salvataggio solo locale.");
+    });
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      pullFromCloud();
+    });
+
+    updateMicroDropdown("Azionariato");
+    loadCloudConfig();
+    loadState();
+    if (customEtfShares) {
+      document.getElementById("etfSharesInput").value = String(customEtfShares).replace(".", ",");
+    }
+    refreshAll();
+    if (isCloudConfigured()) {
+      pullFromCloud(true);
+    } else {
+      setCloudBadge("", "Cloud: Locale", "Stato: nessuna connessione cloud configurata (salvataggio solo locale).");
+    }
+  </script>
+</body>
+</html>
