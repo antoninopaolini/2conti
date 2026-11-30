@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2Conti - Monitora il tuo portafoglio investimenti</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ffffff' stroke-width='4' stroke-dasharray='36 16'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
@@ -41,15 +42,33 @@
       gap: 16px;
       margin-bottom: 24px;
     }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
     header h1 {
       font-size: 1.75rem;
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.02em;
+      line-height: 1.15;
     }
     header p {
       color: var(--muted);
-      font-size: 0.98rem;
+      font-size: 0.95rem;
     }
     .header-actions {
       display: flex;
@@ -679,9 +698,17 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>2Conti</h1>
-        <p>Per uno sguardo ai 4 spiccioli in portafoglio!</p>
+      <div class="brand-title">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+            <path d="M22 12A10 10 0 0 0 12 2v10z" />
+          </svg>
+        </div>
+        <div>
+          <h1>2Conti</h1>
+          <p>Per uno sguardo ai 4 spiccioli in portafoglio!</p>
+        </div>
       </div>
       <div class="header-actions">
         <div class="controls" role="tablist">
@@ -879,7 +906,7 @@
           <span id="brokerCountBadge" style="font-size:0.8rem; font-weight:600; background:#eff6ff; color:var(--primary); padding:4px 10px; border-radius:999px;">3 intermediari attivi</span>
           <div class="segmented-switch" id="brokerViewSwitch" role="group" aria-label="Vista Ripartizione Broker">
             <button type="button" class="active" data-widget-mode="table">Tabella</button>
-            <button type="button" data-widget-mode="chart">Grafico</button>
+            <button type="button" class="button" data-widget-mode="chart">Grafico</button>
           </div>
         </div>
       </div>
@@ -1013,7 +1040,9 @@
   </div>
 
   <script>
-    Chart.register(ChartDataLabels);
+    if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") {
+      Chart.register(ChartDataLabels);
+    }
 
     const STORAGE_KEY = "portafoglio_2conti_v3";
 
@@ -1153,7 +1182,7 @@
     let movimenti = [];
     let targets = { ...DEFAULT_TARGETS };
     let currentView = "assetClass";
-    let chartValueMode = "percent"; // "percent" | "absolute"
+    let chartValueMode = "percent";
     let activeFilter = null;
     let chartInstance = null;
 
@@ -1162,7 +1191,6 @@
       return INSTRUMENT_PALETTE[(idx + 2) % INSTRUMENT_PALETTE.length];
     }
 
-    // Formattazione garantita in formato italiano: punto per le migliaia, virgola per i due decimali, simbolo €
     function fmtNumIt(n) {
       const val = Number(n) || 0;
       const sign = val < 0 ? "-" : "";
@@ -1270,7 +1298,6 @@
       el._timer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    // Colore del bollino sincronizzato con lo spicchio corrispondente della ciambella attiva
     function getRowDotColor(m) {
       if (currentView === "strumenti") {
         const activeMov = movimenti.filter(x => (Number(x.importo) || 0) > 0);
@@ -1523,7 +1550,6 @@
       });
     }
 
-    // Plugin custom per mostrare al centro della ciambella il totale o il valore dello spicchio selezionato
     const doughnutCenterPlugin = {
       id: "doughnutCenterText",
       afterDraw(chart) {
@@ -1566,6 +1592,7 @@
     };
 
     function buildChart(total, assetClassData) {
+      if (typeof Chart === "undefined") return;
       const ctx = document.getElementById("portfolioChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
@@ -1654,13 +1681,15 @@
         }
       }
 
+      const hasDatalabels = typeof ChartDataLabels !== "undefined";
+
       chartInstance = new Chart(ctx, {
         type: "doughnut",
         data: {
           labels,
           datasets
         },
-        plugins: [doughnutCenterPlugin],
+        plugins: hasDatalabels ? [doughnutCenterPlugin] : [],
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1680,6 +1709,7 @@
               subText: centerSubText
             },
             datalabels: {
+              display: hasDatalabels,
               color: "#ffffff",
               font: { weight: "bold", size: currentView === "target" ? 10 : 12 },
               textShadowBlur: 4,
@@ -1712,7 +1742,6 @@
       });
     }
 
-    // Quotazioni di mercato incorporate nel file singolo (modificabili direttamente e salvate automaticamente)
     const DEFAULT_MARKET_QUOTES = {
       "IT0005713547": { price: 100.07, date: "27/11/2026", type: "bond" },
       "IT0005735201": { price: 101.68, date: "27/11/2026", type: "bond" },
@@ -1723,9 +1752,9 @@
 
     const DEFAULT_ETF_SHARES = 38.787091;
     let customEtfShares = DEFAULT_ETF_SHARES;
-    let etfWidgetMode = "table"; // "table" | "chart"
-    let bondWidgetMode = "table"; // "table" | "chart"
-    let brokerWidgetMode = "table"; // "table" | "chart"
+    let etfWidgetMode = "table";
+    let bondWidgetMode = "table";
+    let brokerWidgetMode = "table";
     let etfChartInstance = null;
     let bondChartInstance = null;
     let brokerChartInstance = null;
@@ -1779,6 +1808,7 @@
     }
 
     function buildPerfBarChart(existingChart, canvasId, labels, investedVals, marketVals) {
+      if (typeof Chart === "undefined") return existingChart;
       if (existingChart) existingChart.destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
 
@@ -1794,6 +1824,8 @@
         if (diff < -0.005) return "#dc2626";
         return "#2563eb";
       });
+
+      const hasDatalabels = typeof ChartDataLabels !== "undefined";
 
       return new Chart(ctx, {
         type: "bar",
@@ -1849,6 +1881,7 @@
               labels: { usePointStyle: true, padding: 14, font: { size: 12 } }
             },
             datalabels: {
+              display: hasDatalabels,
               anchor: "end",
               align: "top",
               offset: 2,
@@ -1887,7 +1920,6 @@
     }
 
     function renderPerformanceWidgets() {
-      // 1. ETF (primo widget)
       const etfs = movimenti.filter(m => m.micro === "ETF" || (m.macro === "Azionariato" && m.micro !== "Azione singola"));
       const etfBody = document.getElementById("etfPerfBody");
       const etfBadge = document.getElementById("etfTotGainBadge");
@@ -1987,7 +2019,6 @@
         document.getElementById("etfChartContainer").style.display = "none";
       }
 
-      // 2. Obbligazioni (secondo widget, quotazioni modificabili inline)
       const bonds = movimenti.filter(m => m.macro === "Obbligazionario");
       let totBondInv = 0;
       let totBondClean = 0;
@@ -2062,7 +2093,6 @@
       });
     }
 
-    // 3. Widget Dedicato: Ripartizione per Broker / Banca
     function renderBrokerWidget(total) {
       const activeMov = movimenti.filter(m => (Number(m.importo) || 0) > 0);
       const brokerMap = {};
@@ -2168,6 +2198,7 @@
     }
 
     function buildBrokerStackedChart(brokerList, total) {
+      if (typeof Chart === "undefined") return;
       if (brokerChartInstance) brokerChartInstance.destroy();
       const ctx = document.getElementById("brokerBarChart").getContext("2d");
 
@@ -2180,6 +2211,8 @@
         borderRadius: 4,
         barThickness: 28
       }));
+
+      const hasDatalabels = typeof ChartDataLabels !== "undefined";
 
       brokerChartInstance = new Chart(ctx, {
         type: "bar",
@@ -2213,6 +2246,7 @@
               labels: { usePointStyle: true, padding: 14, font: { size: 12 } }
             },
             datalabels: {
+              display: hasDatalabels,
               color: "#ffffff",
               font: { size: 11, weight: "700" },
               formatter: (val) => {
@@ -2244,7 +2278,6 @@
       renderBrokerWidget(total);
     }
 
-    // Switch modalità etichette grafico (Percentuali vs Valori Assoluti)
     document.querySelectorAll("#chartModeSwitch button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#chartModeSwitch button").forEach(b => b.classList.remove("active"));
@@ -2254,7 +2287,6 @@
       });
     });
 
-    // Gestione Modal Info Costi
     const costModal = document.getElementById("costModal");
     document.getElementById("openCostModalBtn").addEventListener("click", () => {
       renderCostModal();
@@ -2272,12 +2304,10 @@
       }
     });
 
-    // Cambio dinamico opzioni Micro Asset-Class
     document.getElementById("newMacro").addEventListener("change", (e) => {
       updateMicroDropdown(e.target.value);
     });
 
-    // Formattazione automatica input nuovo importo al blur
     const newImportoInput = document.getElementById("newImporto");
     newImportoInput.addEventListener("blur", (e) => {
       if (e.target.value.trim() !== "") {
@@ -2286,7 +2316,6 @@
       }
     });
 
-    // Aggiunta nuova voce
     document.getElementById("addAssetForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const nome = document.getElementById("newNome").value.trim();
@@ -2328,7 +2357,6 @@
       refreshAll();
     });
 
-    // Navigazione viste
     document.querySelectorAll(".controls .btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".controls .btn").forEach(b => b.classList.remove("active"));
@@ -2357,8 +2385,7 @@
 
     document.getElementById("saveSingleHtmlBtn").addEventListener("click", () => {
       let sourceHtml = document.documentElement.outerHTML;
-      sourceHtml = "<!DOCTYPE html>
-" + sourceHtml;
+      sourceHtml = "<!DOCTYPE html>\n" + sourceHtml;
       sourceHtml = sourceHtml.replace(
         /const DEFAULT_MOVIMENTI = \[([\s\S]*?)\];/,
         `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`
@@ -2386,7 +2413,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // Esportazione CSV con formattazione italiana e simbolo €
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const headers = ["Strumento", "Broker", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
       const rows = movimenti.map(m => [
@@ -2399,8 +2425,7 @@
         `"${m.data}"`,
         `"${m.orizzonte}"`
       ].join(";"));
-      const csv = [headers.join(";"), ...rows].join("
-");
+      const csv = [headers.join(";"), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
