@@ -377,6 +377,29 @@
       transition: opacity 0.25s ease;
     }
     .status-toast.show { opacity: 1; }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sync-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sync-badge.syncing { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
+    .sync-badge.err { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
 
     /* Broker progress bar */
     .broker-bar-bg {
@@ -718,8 +741,13 @@
           <button class="btn" data-view="broker">Per Broker</button>
           <button class="btn" data-view="target">Attuale vs Target</button>
         </div>
+        <span class="sync-badge" id="cloudSyncBadge" title="Clicca per configurare l'URL della Web App Google Apps Script">
+          <span class="sync-dot"></span>
+          <span id="cloudSyncText">Drive non collegato</span>
+        </span>
+        <button class="btn-outline" id="syncNowBtn" title="Ricarica i dati dal foglio Google Drive">↻ Sincronizza</button>
         <button class="btn-outline" id="saveSingleHtmlBtn" title="Scarica una copia HTML aggiornata con tutti i dati e le quotazioni correnti">Salva HTML Aggiornato</button>
-        <button class="btn-outline" id="resetDefaultBtn" title="Ripristina i dati originali di 2Conti_DB">Ripristina Dati Originali</button>
+        <button class="btn-outline" id="resetDefaultBtn" title="Ripristina i dati originali di 2Conti">Ripristina Dati Originali</button>
       </div>
     </header>
 
@@ -1003,6 +1031,37 @@
     </section>
   </div>
 
+  <!-- Modal Configurazione Connessione Google Apps Script -->
+  <div class="modal-backdrop" id="gasConfigModal" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle">
+    <div class="modal-box" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="gasModalTitle">Connessione Database Google Drive</h2>
+          <p>Collega la Web App Google Apps Script per sincronizzare <strong>2Conti</strong> da qualsiasi dispositivo</p>
+        </div>
+        <button type="button" class="modal-close" id="closeGasModalBtn" aria-label="Chiudi finestra">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="form-group">
+          <label for="gasUrlInput">URL Web App Google Apps Script (termina con /exec)</label>
+          <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label for="gasKeyInput">Chiave API di sicurezza</label>
+          <input type="text" id="gasKeyInput" value="2conti_197319832007" />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="btn-outline" id="pullFromCloudBtn">Carica da Drive</button>
+          <button type="button" class="btn-outline" id="pushToCloudBtn">Sovrascrivi Drive con dati locali</button>
+          <button type="button" class="btn-primary" id="saveGasConfigBtn">Salva e Sincronizza</button>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted);">
+          Nota: Una volta salvato l'URL, puoi anche cliccare su <strong>Salva HTML Aggiornato</strong> per incorporare permanentemente l'URL nel file su GitHub e non doverlo reinserire su altri dispositivi.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Sovraimpressione: Riepilogo Costi Micro Asset-Class -->
   <div class="modal-backdrop" id="costModal" role="dialog" aria-modal="true" aria-labelledby="costModalTitle">
     <div class="modal-box">
@@ -1045,6 +1104,14 @@
     }
 
     const STORAGE_KEY = "portafoglio_2conti_v3";
+    const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg";
+    // Puoi incollare qui l'URL /exec della tua Web App prima di caricare il file su GitHub:
+    const DEFAULT_GAS_WEBAPP_URL = "";
+    const DEFAULT_GAS_API_KEY = "2conti_197319832007";
+
+    let gasWebAppUrl = DEFAULT_GAS_WEBAPP_URL;
+    let gasApiKey = DEFAULT_GAS_API_KEY;
+    let cloudSaveTimer = null;
 
     const DEFAULT_TARGETS = {
       "Liquidità Remunerata": 50.0,
@@ -1257,7 +1324,46 @@
       return "Non specificato";
     }
 
+    function loadGasConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GAS_CONFIG_KEY));
+        if (cfg && cfg.url) gasWebAppUrl = cfg.url.trim();
+        if (cfg && cfg.key) gasApiKey = cfg.key.trim();
+      } catch (e) {}
+      if (!gasWebAppUrl && DEFAULT_GAS_WEBAPP_URL) gasWebAppUrl = DEFAULT_GAS_WEBAPP_URL;
+      if (!gasApiKey && DEFAULT_GAS_API_KEY) gasApiKey = DEFAULT_GAS_API_KEY;
+    }
+
+    function saveGasConfig(url, key) {
+      gasWebAppUrl = (url || "").trim();
+      gasApiKey = (key || DEFAULT_GAS_API_KEY).trim();
+      try {
+        localStorage.setItem(GAS_CONFIG_KEY, JSON.stringify({ url: gasWebAppUrl, key: gasApiKey }));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById("cloudSyncBadge");
+      const label = document.getElementById("cloudSyncText");
+      if (!badge || !label) return;
+      badge.classList.remove("ok", "syncing", "err");
+      if (state) badge.classList.add(state);
+      label.textContent = text;
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          movimenti,
+          targets,
+          customEtfShares,
+          marketQuotes: MARKET_QUOTES_BY_ISIN
+        }));
+      } catch (e) {}
+    }
+
     function loadState() {
+      loadGasConfig();
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (saved && Array.isArray(saved.movimenti) && saved.targets) {
@@ -1279,15 +1385,104 @@
       MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
     }
 
-    function saveState() {
+    async function fetchFromCloud(isInitial = false) {
+      if (!gasWebAppUrl) {
+        setSyncStatus("", "Configura Drive");
+        return false;
+      }
+      setSyncStatus("syncing", "Sincronizzazione...");
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        const sep = gasWebAppUrl.includes("?") ? "&" : "?";
+        const url = `${gasWebAppUrl}${sep}key=${encodeURIComponent(gasApiKey)}&t=${Date.now()}`;
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (!data || data.status !== "ok") {
+          throw new Error(data && data.message ? data.message : "Errore risposta Drive");
+        }
+        if (data.empty) {
+          // Il foglio su Drive è ancora vuoto: inizializziamo con i dati attuali
+          await pushToCloud();
+          return true;
+        }
+        if (Array.isArray(data.movimenti) && data.movimenti.length > 0) {
+          movimenti = data.movimenti.map((m, i) => ({
+            id: Number(m.id) || (i + 1),
+            nome: String(m.nome || ""),
+            importo: Number(m.importo) || 0,
+            isin: String(m.isin || "N/A"),
+            macro: String(m.macro || "Liquidità Libera"),
+            micro: String(m.micro || "Conto corrente"),
+            data: String(m.data || ""),
+            orizzonte: String(m.orizzonte || "Breve termine"),
+            broker: String(m.broker || "Non specificato")
+          }));
+        }
+        if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
+          targets = { ...DEFAULT_TARGETS, ...data.targets };
+        }
+        if (data.marketQuotes && typeof data.marketQuotes === "object" && Object.keys(data.marketQuotes).length > 0) {
+          MARKET_QUOTES_BY_ISIN = { ...DEFAULT_MARKET_QUOTES, ...data.marketQuotes };
+        }
+        if (typeof data.customEtfShares === "number" && data.customEtfShares > 0) {
+          customEtfShares = data.customEtfShares;
+          const inp = document.getElementById("etfSharesInput");
+          if (inp) inp.value = String(customEtfShares).replace(".", ",");
+        }
+        saveLocalCache();
+        refreshAll();
+        const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        setSyncStatus("ok", `Drive sincronizzato (${nowTime})`);
+        return true;
+      } catch (err) {
+        console.error("Errore fetchFromCloud:", err);
+        setSyncStatus("err", "Errore sync Drive");
+        return false;
+      }
+    }
+
+    async function pushToCloud() {
+      if (!gasWebAppUrl) {
+        setSyncStatus("", "Configura Drive");
+        return false;
+      }
+      setSyncStatus("syncing", "Salvataggio su Drive...");
+      try {
+        const payload = {
+          key: gasApiKey,
+          action: "saveAll",
           movimenti,
           targets,
-          customEtfShares,
-          marketQuotes: MARKET_QUOTES_BY_ISIN
-        }));
-      } catch (e) {}
+          marketQuotes: MARKET_QUOTES_BY_ISIN,
+          customEtfShares
+        };
+        const res = await fetch(gasWebAppUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data || data.status !== "ok") {
+          throw new Error(data && data.message ? data.message : "Errore salvataggio Drive");
+        }
+        const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        setSyncStatus("ok", `Salvato su Drive (${nowTime})`);
+        return true;
+      } catch (err) {
+        console.error("Errore pushToCloud:", err);
+        setSyncStatus("err", "Errore salvataggio Drive");
+        return false;
+      }
+    }
+
+    function saveState() {
+      saveLocalCache();
+      if (!gasWebAppUrl) return;
+      clearTimeout(cloudSaveTimer);
+      setSyncStatus("syncing", "In coda per Drive...");
+      cloudSaveTimer = setTimeout(() => {
+        pushToCloud();
+      }, 700);
     }
 
     function showToast(id) {
@@ -2404,6 +2599,14 @@
           `const DEFAULT_ETF_SHARES = ${customEtfShares};`
         );
       }
+      sourceHtml = sourceHtml.replace(
+        /const DEFAULT_GAS_WEBAPP_URL = "[^"]*";/,
+        `const DEFAULT_GAS_WEBAPP_URL = ${JSON.stringify(gasWebAppUrl)};`
+      );
+      sourceHtml = sourceHtml.replace(
+        /const DEFAULT_GAS_API_KEY = "[^"]*";/,
+        `const DEFAULT_GAS_API_KEY = ${JSON.stringify(gasApiKey)};`
+      );
       const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2478,12 +2681,57 @@
       renderPerformanceWidgets();
     });
 
+    const gasModal = document.getElementById("gasConfigModal");
+    function openGasModal() {
+      document.getElementById("gasUrlInput").value = gasWebAppUrl || "";
+      document.getElementById("gasKeyInput").value = gasApiKey || DEFAULT_GAS_API_KEY;
+      gasModal.classList.add("open");
+    }
+    document.getElementById("cloudSyncBadge").addEventListener("click", openGasModal);
+    document.getElementById("closeGasModalBtn").addEventListener("click", () => gasModal.classList.remove("open"));
+    gasModal.addEventListener("click", (e) => {
+      if (e.target === gasModal) gasModal.classList.remove("open");
+    });
+    document.getElementById("saveGasConfigBtn").addEventListener("click", async () => {
+      const url = document.getElementById("gasUrlInput").value;
+      const key = document.getElementById("gasKeyInput").value;
+      saveGasConfig(url, key);
+      gasModal.classList.remove("open");
+      await fetchFromCloud(true);
+    });
+    document.getElementById("pullFromCloudBtn").addEventListener("click", async () => {
+      const url = document.getElementById("gasUrlInput").value;
+      const key = document.getElementById("gasKeyInput").value;
+      saveGasConfig(url, key);
+      gasModal.classList.remove("open");
+      await fetchFromCloud(false);
+    });
+    document.getElementById("pushToCloudBtn").addEventListener("click", async () => {
+      const url = document.getElementById("gasUrlInput").value;
+      const key = document.getElementById("gasKeyInput").value;
+      saveGasConfig(url, key);
+      gasModal.classList.remove("open");
+      await pushToCloud();
+    });
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      if (!gasWebAppUrl) {
+        openGasModal();
+      } else {
+        fetchFromCloud(false);
+      }
+    });
+
     updateMicroDropdown("Azionariato");
     loadState();
     if (customEtfShares) {
       document.getElementById("etfSharesInput").value = String(customEtfShares).replace(".", ",");
     }
     refreshAll();
+    if (gasWebAppUrl) {
+      fetchFromCloud(true);
+    } else {
+      setSyncStatus("", "Configura Drive");
+    }
   </script>
 </body>
 </html>
