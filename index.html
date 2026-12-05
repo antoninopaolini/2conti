@@ -14,6 +14,10 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --surface-alt: #f1f5f9;
+      --input-bg: #ffffff;
+      --input-inline-bg: #f8fafc;
+      --input-border: #cbd5e1;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --teal: #0d9488;
@@ -21,6 +25,29 @@
       --purple: #8b5cf6;
       --green: #16a34a;
       --red: #dc2626;
+      --pill-bg: #eff6ff;
+      --pill-border: #bfdbfe;
+      --danger-border: #fecaca;
+      --danger-hover: #fef2f2;
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --surface-alt: #1e293b;
+      --input-bg: #0f172a;
+      --input-inline-bg: #1e293b;
+      --input-border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #22c55e;
+      --red: #f87171;
+      --pill-bg: rgba(59, 130, 246, 0.16);
+      --pill-border: rgba(59, 130, 246, 0.35);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --danger-hover: rgba(248, 113, 113, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -102,7 +129,7 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .btn:hover { color: var(--text); background: #f1f5f9; }
+    .btn:hover { color: var(--text); background: var(--surface-alt); }
     .btn.active {
       background: var(--primary);
       color: #ffffff;
@@ -120,7 +147,7 @@
     }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-outline {
-      background: #ffffff;
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 7px 12px;
@@ -129,23 +156,23 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline:hover { background: var(--surface-alt); }
     .btn-danger {
       background: transparent;
       color: var(--red);
-      border: 1px solid #fecaca;
+      border: 1px solid var(--danger-border);
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-danger:hover { background: #fef2f2; }
+    .btn-danger:hover { background: var(--danger-hover); }
 
     /* Segmented switch per il grafico */
     .segmented-switch {
       display: inline-flex;
-      background: #f1f5f9;
+      background: var(--surface-alt);
       padding: 3px;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -165,7 +192,7 @@
       color: var(--text);
     }
     .segmented-switch button.active {
-      background: #ffffff;
+      background: var(--card);
       color: var(--primary);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
@@ -183,8 +210,8 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 1px solid #bfdbfe;
-      background: #eff6ff;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
       color: var(--primary);
       font-size: 0.82rem;
       font-weight: 700;
@@ -256,7 +283,7 @@
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      background: #f8fafc;
+      background: var(--surface-alt);
     }
     td.num, th.num { text-align: right; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
@@ -276,7 +303,7 @@
     }
     .filter-pill {
       font-size: 0.8rem;
-      background: #eff6ff;
+      background: var(--pill-bg);
       color: var(--primary);
       padding: 4px 10px;
       border-radius: 999px;
@@ -312,7 +339,7 @@
       border-radius: 8px;
       font-size: 0.9rem;
       color: var(--text);
-      background: #ffffff;
+      background: var(--card);
       transition: border-color 0.15s ease;
     }
     input:focus, select:focus {
@@ -331,22 +358,22 @@
       text-align: right;
       font-weight: 600;
       padding: 6px 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       border-radius: 7px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       font-variant-numeric: tabular-nums;
     }
     .inline-amount:focus {
-      background: #ffffff;
+      background: var(--card);
       border-color: var(--primary);
     }
     .inline-target {
       width: 72px;
       text-align: right;
       padding: 5px 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       border-radius: 7px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       font-size: 0.86rem;
     }
     .inline-quote {
@@ -354,21 +381,21 @@
       text-align: right;
       font-weight: 600;
       padding: 4px 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       border-radius: 7px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
     .inline-quote:focus {
-      background: #ffffff;
+      background: var(--card);
       border-color: var(--primary);
     }
     .inline-broker-select {
       padding: 5px 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       border-radius: 7px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text);
@@ -390,15 +417,15 @@
       font-weight: 600;
       padding: 5px 11px;
       border-radius: 999px;
-      background: #f1f5f9;
+      background: var(--surface-alt);
       color: var(--muted);
       border: 1px solid var(--border);
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .sync-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .sync-badge.syncing { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
-    .sync-badge.err { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .sync-badge.syncing { background: var(--pill-bg); color: var(--primary); border-color: #bfdbfe; }
+    .sync-badge.err { background: var(--danger-hover); color: var(--red); border-color: #fecaca; }
     .sync-dot {
       width: 7px;
       height: 7px;
@@ -410,7 +437,7 @@
     .broker-bar-bg {
       width: 100%;
       height: 8px;
-      background: #f1f5f9;
+      background: var(--surface-alt);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 6px;
@@ -438,7 +465,7 @@
       color: #b45309;
     }
     .fitd-na {
-      background: #f1f5f9;
+      background: var(--surface-alt);
       color: #475569;
     }
 
@@ -493,7 +520,7 @@
       margin-top: 2px;
     }
     .modal-close {
-      background: #f1f5f9;
+      background: var(--surface-alt);
       border: none;
       width: 32px;
       height: 32px;
@@ -513,7 +540,7 @@
       gap: 12px;
       margin-top: 18px;
       padding: 14px 16px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
@@ -721,7 +748,30 @@
         grid-template-columns: minmax(0, 1fr);
       }
     }
-  </style>
+  
+    .btn-outline.privacy-active {
+      background: var(--pill-bg);
+      color: var(--primary);
+      border-color: var(--pill-border);
+    }
+    .privacy-mask {
+      display: inline-block;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
+      background: var(--surface-alt);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85em;
+    }
+    html.dark .sync-badge.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    html.dark .sync-badge.err { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+    html.dark .fitd-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    html.dark .fitd-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    html.dark .fitd-na { background: var(--surface-alt); color: var(--muted); }
+    html.dark .modal-close:hover { background: var(--border); color: var(--text); }
+</style>
 </head>
 <body>
   <div class="container">
@@ -743,6 +793,8 @@
           <button class="btn" data-view="broker">Per Broker</button>
           <button class="btn" data-view="target">Attuale vs Target</button>
         </div>
+        <button class="btn-outline privacy-active" id="privacyToggleBtn" title="Mostra o nascondi gli importi sensibili">👁️ Mostra Dati</button>
+        <button class="btn-outline" id="darkModeToggleBtn" title="Attiva o disattiva il tema scuro">🌙 Dark</button>
         <span class="sync-badge" id="cloudSyncBadge" title="Clicca per configurare l'URL della Web App Google Apps Script">
           <span class="sync-dot"></span>
           <span id="cloudSyncText">Drive non collegato</span>
@@ -813,13 +865,13 @@
           <thead>
             <tr>
               <th>Strumento</th>
+              <th class="num">Importo (€)</th>
               <th>Broker / Banca</th>
               <th>ISIN</th>
               <th>Macro Asset-Class</th>
               <th>Micro Asset-Class</th>
               <th>Orizzonte</th>
               <th>Data</th>
-              <th class="num">Importo (€)</th>
               <th class="num">Peso %</th>
               <th class="num">Azioni</th>
             </tr>
@@ -1109,6 +1161,9 @@
 
     const STORAGE_KEY = "portafoglio_2conti_v3";
     const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg";
+    const THEME_STORAGE_KEY = "portafoglio_2conti_dark_mode";
+    let isPrivacyMode = true;
+    let isDarkMode = false;
     const DEFAULT_GAS_WEBAPP_URL = "";
     const DEFAULT_GAS_API_KEY = "2conti_197319832007";
 
@@ -1281,6 +1336,55 @@
         .replace(/'/g, "&#39;");
     }
 
+    function getThemeColors() {
+      return isDarkMode
+        ? { text: "#f1f5f9", muted: "#94a3b8", grid: "#1e293b", border: "#111827", primary: "#3b82f6" }
+        : { text: "#0f172a", muted: "#64748b", grid: "#f1f5f9", border: "#ffffff", primary: "#2563eb" };
+    }
+
+    function initTheme() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === "dark") isDarkMode = true;
+        else if (savedTheme === "light") isDarkMode = false;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) isDarkMode = true;
+      } catch (e) {}
+      applyThemeUI();
+    }
+
+    function applyThemeUI() {
+      document.documentElement.classList.toggle("dark", isDarkMode);
+      const btn = document.getElementById("darkModeToggleBtn");
+      if (btn) {
+        btn.innerHTML = isDarkMode ? "☀️ Light" : "🌙 Dark";
+        btn.title = isDarkMode ? "Passa al tema chiaro" : "Attiva il tema scuro";
+      }
+    }
+
+    function updatePrivacyUI() {
+      const btn = document.getElementById("privacyToggleBtn");
+      if (btn) {
+        if (isPrivacyMode) {
+          btn.innerHTML = "👁️ Mostra Dati";
+          btn.classList.add("privacy-active");
+          btn.title = "Modalità Privacy attiva: clicca per svelare importi e saldi";
+        } else {
+          btn.innerHTML = "🙈 Nascondi Dati";
+          btn.classList.remove("privacy-active");
+          btn.title = "Clicca per oscurare importi e saldi";
+        }
+      }
+      const sharesInput = document.getElementById("etfSharesInput");
+      if (sharesInput) {
+        sharesInput.type = isPrivacyMode ? "password" : "text";
+        sharesInput.readOnly = isPrivacyMode;
+      }
+    }
+
+    function maskHtml(text, maskStr = "••••••") {
+      return isPrivacyMode ? `<span class="privacy-mask">${maskStr}</span>` : text;
+    }
+
     function getBrokerColor(brokerName, idx = 0) {
       if (BROKER_COLORS[brokerName]) return BROKER_COLORS[brokerName];
       return INSTRUMENT_PALETTE[(idx + 2) % INSTRUMENT_PALETTE.length];
@@ -1296,6 +1400,7 @@
     }
 
     function fmtEur(n) {
+      if (isPrivacyMode) return "€ ••••••";
       const val = Number(n) || 0;
       const sign = val < 0 ? "-" : "";
       const absFixed = Math.abs(val).toFixed(2);
@@ -1624,18 +1729,18 @@
     function renderSummaryTable(assetClassData) {
       const tbody = document.querySelector("#summaryTable tbody");
       tbody.innerHTML = assetClassData.map(item => {
-        const gapClass = item.gap > 0.005 ? "pos" : (item.gap < -0.005 ? "neg" : "");
-        const gapPrefix = item.gap > 0.005 ? "+" : "";
+        const gapClass = isPrivacyMode ? "" : (item.gap > 0.005 ? "pos" : (item.gap < -0.005 ? "neg" : ""));
+        const gapPrefix = (!isPrivacyMode && item.gap > 0.005) ? "+" : "";
         return `
           <tr>
             <td><span class="dot" style="background:${item.color}"></span><strong>${escapeHtml(item.label)}</strong></td>
-            <td class="num">${fmtEur(item.value)}</td>
+            <td class="num">${maskHtml(fmtEur(item.value))}</td>
             <td class="num">${fmtPct(item.pct)}</td>
             <td class="num">
               <input type="number" class="inline-target" step="0.5" min="0" max="100"
                 data-target-label="${escapeHtml(item.label)}" value="${item.targetPct}" /> %
             </td>
-            <td class="num ${gapClass}">${gapPrefix}${fmtEur(item.gap)}</td>
+            <td class="num ${gapClass}">${isPrivacyMode ? maskHtml("", "••••••") : `${gapPrefix}${fmtEur(item.gap)}`}</td>
           </tr>
         `;
       }).join("");
@@ -1692,6 +1797,14 @@
           `<option value="${escapeHtml(b)}" ${b === currentBroker ? "selected" : ""}>${escapeHtml(b)}</option>`
         ).join("");
 
+        const amountCellHtml = isPrivacyMode
+          ? `<span class="privacy-mask">€ ••••••</span>`
+          : `<span class="inline-amount-wrap">
+               <span style="color:var(--muted); font-weight:600;">€</span>
+               <input type="text" inputmode="decimal" class="inline-amount"
+                 data-id="${m.id}" value="${fmtNumIt(m.importo)}" />
+             </span>`;
+
         return `
           <tr>
             <td>
@@ -1700,6 +1813,7 @@
                 <strong>${escapeHtml(m.nome)}</strong>
               </div>
             </td>
+            <td class="num">${amountCellHtml}</td>
             <td>
               <select class="inline-broker-select" data-broker-id="${m.id}" title="Cambia Broker / Banca">
                 ${brokerOptions}
@@ -1711,13 +1825,6 @@
             <td>${escapeHtml(m.micro)}</td>
             <td>${escapeHtml(m.orizzonte)}</td>
             <td>${escapeHtml(m.data)}</td>
-            <td class="num">
-              <span class="inline-amount-wrap">
-                <span style="color:var(--muted); font-weight:600;">€</span>
-                <input type="text" inputmode="decimal" class="inline-amount"
-                  data-id="${m.id}" value="${fmtNumIt(m.importo)}" />
-              </span>
-            </td>
             <td class="num">${fmtPct(peso)}</td>
             <td class="num">
               <button class="btn-danger" data-delete-id="${m.id}" title="Elimina voce">Elimina</button>
@@ -1796,7 +1903,8 @@
 
         const maxTextWidth = innerRadius * 1.75;
 
-        ctx.fillStyle = "#0f172a";
+        const theme = getThemeColors();
+        ctx.fillStyle = theme.text;
         let fontSize = 18;
         ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
         while (fontSize > 11 && ctx.measureText(mainText).width > maxTextWidth) {
@@ -1806,7 +1914,7 @@
         ctx.fillText(mainText, centerX, centerY + (subText ? -7 : 0));
 
         if (subText) {
-          ctx.fillStyle = "#2563eb";
+          ctx.fillStyle = theme.primary;
           ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText(subText, centerX, centerY + 13);
         }
@@ -1819,6 +1927,7 @@
       if (typeof Chart === "undefined") return;
       const ctx = document.getElementById("portfolioChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
+      const theme = getThemeColors();
 
       let labels = [], datasets = [];
       let primaryValues = [];
@@ -1832,7 +1941,7 @@
             label: "Attuale",
             data: primaryValues,
             backgroundColor: assetClassData.map(d => d.color),
-            borderColor: "#ffffff",
+            borderColor: theme.border,
             borderWidth: 2,
             hoverOffset: 8
           },
@@ -1840,7 +1949,7 @@
             label: "Target",
             data: assetClassData.map(d => d.targetVal),
             backgroundColor: assetClassData.map(d => d.color + "88"),
-            borderColor: "#ffffff",
+            borderColor: theme.border,
             borderWidth: 2,
             hoverOffset: 6
           }
@@ -1884,7 +1993,7 @@
         datasets = [{
           data: primaryValues,
           backgroundColor: colors,
-          borderColor: "#ffffff",
+          borderColor: theme.border,
           borderWidth: 2,
           hoverOffset: 10
         }];
@@ -1937,17 +2046,18 @@
               color: "#ffffff",
               font: { weight: "bold", size: currentView === "target" ? 10 : 12 },
               textShadowBlur: 4,
-              textShadowColor: "rgba(0, 0, 0, 0.5)",
+              textShadowColor: "rgba(0, 0, 0, 0.55)",
               formatter: (value) => {
                 if (total <= 0 || value <= 0) return "";
                 const pct = (value / total) * 100;
                 if (pct < 3.5) return "";
-                return chartValueMode === "percent" ? fmtPct(pct) : fmtEur(value);
+                if (chartValueMode === "percent") return fmtPct(pct);
+                return isPrivacyMode ? "••••" : fmtEur(value);
               }
             },
             legend: {
               position: "bottom",
-              labels: { padding: 14, usePointStyle: true, font: { size: 12 } }
+              labels: { padding: 14, usePointStyle: true, color: theme.text, font: { size: 12 } }
             },
             tooltip: {
               callbacks: {
@@ -1955,6 +2065,9 @@
                   const val = ctx.parsed;
                   const pct = total > 0 ? fmtPct((val / total) * 100) : "0,0%";
                   const seriesPrefix = currentView === "target" ? `${ctx.dataset.label} - ` : "";
+                  if (isPrivacyMode) {
+                    return ` ${seriesPrefix}${ctx.label}: ${pct} (••••••)`;
+                  }
                   return chartValueMode === "percent"
                     ? ` ${seriesPrefix}${ctx.label}: ${pct} (${fmtEur(val)})`
                     : ` ${seriesPrefix}${ctx.label}: ${fmtEur(val)} (${pct})`;
@@ -2077,6 +2190,7 @@
       if (typeof Chart === "undefined") return existingChart;
       if (existingChart) existingChart.destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
+      const theme = getThemeColors();
 
       const allVals = [...investedVals, ...marketVals].filter(v => v > 0);
       const minVal = allVals.length > 0 ? Math.min(...allVals) : 0;
@@ -2127,31 +2241,31 @@
               grid: { display: false },
               ticks: {
                 font: { size: 11, weight: "600" },
-                color: "#334155"
+                color: theme.text
               }
             },
             y: {
               min: suggestedMin,
               max: suggestedMax,
-              grid: { color: "#f1f5f9" },
+              grid: { color: theme.grid },
               ticks: {
                 font: { size: 11 },
-                color: "#64748b",
-                callback: (val) => fmtEur(val).replace(",00", "")
+                color: theme.muted,
+                callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "")
               }
             }
           },
           plugins: {
             legend: {
               position: "bottom",
-              labels: { usePointStyle: true, padding: 14, font: { size: 12 } }
+              labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } }
             },
             datalabels: {
               display: hasDatalabels,
               anchor: "end",
               align: "top",
               offset: 2,
-              color: "#0f172a",
+              color: theme.text,
               font: { size: 11, weight: "700" },
               formatter: (val, context) => {
                 if (context.datasetIndex === 1) {
@@ -2159,10 +2273,11 @@
                   if (inv > 0) {
                     const pct = ((val - inv) / inv) * 100;
                     const sign = pct > 0.005 ? "+" : "";
+                    if (isPrivacyMode) return `${sign}${pct.toFixed(2).replace(".", ",")}%`;
                     return `${fmtEur(val)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
                   }
                 }
-                return fmtEur(val);
+                return isPrivacyMode ? "••••" : fmtEur(val);
               }
             },
             tooltip: {
@@ -2174,9 +2289,12 @@
                     const diff = val - inv;
                     const pct = inv > 0 ? (diff / inv) * 100 : 0;
                     const sign = diff > 0.005 ? "+" : "";
+                    if (isPrivacyMode) {
+                      return ` Valore di Mercato: •••••• (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+                    }
                     return ` Valore di Mercato: ${fmtEur(val)} (${sign}${fmtEur(diff)} / ${sign}${pct.toFixed(2).replace(".", ",")}%)`;
                   }
-                  return ` Investito: ${fmtEur(val)}`;
+                  return isPrivacyMode ? ` Investito: ••••••` : ` Investito: ${fmtEur(val)}`;
                 }
               }
             }
@@ -2227,14 +2345,18 @@
           const pct = inv > 0 ? (diff / inv) * 100 : 0;
           const sign = diff > 0.005 ? "+" : "";
           const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
+          const sharesLabel = isPrivacyMode ? "•••• quote" : `${customEtfShares.toFixed(6).replace(/\.?0+$/, "").replace(".", ",")} quote`;
+          const perfLabel = isPrivacyMode
+            ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
+            : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
 
           return `
             <tr>
-              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code> • ${customEtfShares.toFixed(6).replace(/\.?0+$/, "").replace(".", ",")} quote</div></td>
+              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code> • ${sharesLabel}</div></td>
               <td class="num">${priceInputHtml}</td>
-              <td class="num">${fmtEur(inv)}</td>
-              <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
-              <td class="num ${cls}">${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)</td>
+              <td class="num">${maskHtml(fmtEur(inv))}</td>
+              <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
+              <td class="num ${cls}">${perfLabel}</td>
             </tr>
           `;
         } else {
@@ -2242,7 +2364,7 @@
             <tr>
               <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code></div></td>
               <td class="num">${priceInputHtml}</td>
-              <td class="num">${fmtEur(inv)}</td>
+              <td class="num">${maskHtml(fmtEur(inv))}</td>
               <td class="num" style="color:var(--muted);">—</td>
               <td class="num" style="color:var(--muted);">—</td>
             </tr>
@@ -2250,22 +2372,24 @@
         }
       }).join("");
 
-      etfSubInfo.textContent = `Borsa Italiana (SWDA) al ${latestEtfDate}: ${fmtEur(latestEtfPrice)} (prezzo modificabile)`;
+      etfSubInfo.textContent = `Borsa Italiana (SWDA) al ${latestEtfDate}: € ${fmtNumIt(latestEtfPrice)} (prezzo modificabile)`;
 
       if (typeof customEtfShares === "number" && customEtfShares > 0) {
         const totEtfDiff = totEtfMkt - totEtfInv;
         const totEtfPct = totEtfInv > 0 ? (totEtfDiff / totEtfInv) * 100 : 0;
         const eSign = totEtfDiff > 0.005 ? "+" : "";
         const eCls = totEtfDiff > 0.005 ? "pos" : (totEtfDiff < -0.005 ? "neg" : "");
-        etfBadge.textContent = `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`;
+        etfBadge.textContent = isPrivacyMode
+          ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`
+          : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`;
         etfBadge.className = eCls;
 
         const pmc = totEtfInv / customEtfShares;
         etfFooter.innerHTML = `
-          <span>Totale Investito: <strong>${fmtEur(totEtfInv)}</strong> • Valore di Mercato: <strong>${fmtEur(totEtfMkt)}</strong></span>
-          <span>Plus/Minusvalenza: <strong class="${eCls}">${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)</strong></span>
+          <span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totEtfMkt))}</strong></span>
+          <span>Plus/Minusvalenza: <strong class="${eCls}">${isPrivacyMode ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)` : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
         `;
-        etfNoteText.innerHTML = `PMC implicito: <strong>${fmtEur(pmc)}</strong>`;
+        etfNoteText.innerHTML = `PMC implicito: <strong>€ ${fmtNumIt(pmc)}</strong>`;
       } else {
         etfBadge.textContent = "—";
         etfBadge.className = "";
@@ -2311,15 +2435,19 @@
         const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
         const sign = diff > 0.005 ? "+" : "";
 
+        const perfLabel = isPrivacyMode
+          ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
+          : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+
         return `
           <tr>
             <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(b.isin)}</code></div></td>
             <td class="num">
               <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(b.isin)}" value="${fmtNumIt(q.price)}" title="Modifica quotazione corso secco" />
             </td>
-            <td class="num">${fmtEur(inv)}</td>
-            <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
-            <td class="num ${cls}">${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)</td>
+            <td class="num">${maskHtml(fmtEur(inv))}</td>
+            <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
+            <td class="num ${cls}">${perfLabel}</td>
           </tr>
         `;
       }).join("");
@@ -2330,12 +2458,14 @@
       const totBondPct = totBondInv > 0 ? (totBondDiff / totBondInv) * 100 : 0;
       const bondBadge = document.getElementById("bondTotGainBadge");
       const bSign = totBondDiff > 0.005 ? "+" : "";
-      bondBadge.textContent = `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`;
+      bondBadge.textContent = isPrivacyMode
+        ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`
+        : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`;
       bondBadge.className = totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "");
 
       document.getElementById("bondPerfFooter").innerHTML = `
-        <span>Totale Investito: <strong>${fmtEur(totBondInv)}</strong> • Valore di Mercato: <strong>${fmtEur(totBondClean)}</strong></span>
-        <span>Plus/Minusvalenza: <strong class="${totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "")}">${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)</strong></span>
+        <span>Totale Investito: <strong>${maskHtml(fmtEur(totBondInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totBondClean))}</strong></span>
+        <span>Plus/Minusvalenza: <strong class="${totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "")}">${isPrivacyMode ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)` : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
       `;
 
       if (bondWidgetMode === "chart") {
@@ -2399,7 +2529,7 @@
           .sort((a, z) => z[1] - a[1])
           .map(([mName, mVal]) => {
             const mPct = b.total > 0 ? ((mVal / b.total) * 100).toFixed(0) : 0;
-            return `<span style="display:inline-block; font-size:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:2px 6px; margin:2px 4px 2px 0;">${escapeHtml(mName)}: <strong>${mPct}%</strong></span>`;
+            return `<span style="display:inline-block; font-size:0.75rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:6px; padding:2px 6px; margin:2px 4px 2px 0;">${escapeHtml(mName)}: <strong>${mPct}%</strong></span>`;
           })
           .join("");
 
@@ -2427,9 +2557,9 @@
             </td>
             <td>${macroTags}</td>
             <td class="num">${b.count}</td>
-            <td class="num">${b.liquidityFitd > 0 ? fmtEur(b.liquidityFitd) : "—"}</td>
-            <td class="num">${b.securities > 0 ? fmtEur(b.securities) : "—"}</td>
-            <td class="num"><strong>${fmtEur(b.total)}</strong></td>
+            <td class="num">${b.liquidityFitd > 0 ? maskHtml(fmtEur(b.liquidityFitd)) : "—"}</td>
+            <td class="num">${b.securities > 0 ? maskHtml(fmtEur(b.securities)) : "—"}</td>
+            <td class="num"><strong>${maskHtml(fmtEur(b.total))}</strong></td>
             <td class="num"><strong>${fmtPct(pct)}</strong></td>
             <td class="num">${fitdBadgeHtml}</td>
           </tr>
@@ -2467,6 +2597,7 @@
       if (typeof Chart === "undefined") return;
       if (brokerChartInstance) brokerChartInstance.destroy();
       const ctx = document.getElementById("brokerBarChart").getContext("2d");
+      const theme = getThemeColors();
 
       const labels = brokerList.map(b => b.broker);
       const macroKeys = Object.keys(DEFAULT_TARGETS);
@@ -2490,11 +2621,11 @@
           scales: {
             x: {
               stacked: true,
-              grid: { color: "#f1f5f9" },
+              grid: { color: theme.grid },
               ticks: {
                 font: { size: 11 },
-                color: "#64748b",
-                callback: (val) => fmtEur(val).replace(",00", "")
+                color: theme.muted,
+                callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "")
               }
             },
             y: {
@@ -2502,14 +2633,14 @@
               grid: { display: false },
               ticks: {
                 font: { size: 12, weight: "700" },
-                color: "#0f172a"
+                color: theme.text
               }
             }
           },
           plugins: {
             legend: {
               position: "bottom",
-              labels: { usePointStyle: true, padding: 14, font: { size: 12 } }
+              labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } }
             },
             datalabels: {
               display: hasDatalabels,
@@ -2518,7 +2649,8 @@
               formatter: (val) => {
                 if (!val || total <= 0) return "";
                 const pct = (val / total) * 100;
-                return pct >= 6 ? fmtEur(val).replace(",00", "") : "";
+                if (pct < 6) return "";
+                return isPrivacyMode ? fmtPct(pct) : fmtEur(val).replace(",00", "");
               }
             },
             tooltip: {
@@ -2526,7 +2658,9 @@
                 label: (ctx) => {
                   const val = ctx.parsed.x || 0;
                   const pct = total > 0 ? fmtPct((val / total) * 100) : "0,0%";
-                  return ` ${ctx.dataset.label}: ${fmtEur(val)} (${pct} del portafoglio)`;
+                  return isPrivacyMode
+                    ? ` ${ctx.dataset.label}: •••••• (${pct} del portafoglio)`
+                    : ` ${ctx.dataset.label}: ${fmtEur(val)} (${pct} del portafoglio)`;
                 }
               }
             }
@@ -2536,6 +2670,7 @@
     }
 
     function refreshAll() {
+      updatePrivacyUI();
       const { total, assetClassData } = computeAggregates();
       renderSummaryTable(assetClassData);
       renderMovementsTable(total);
@@ -2543,6 +2678,20 @@
       renderPerformanceWidgets();
       renderBrokerWidget(total);
     }
+
+    document.getElementById("privacyToggleBtn").addEventListener("click", () => {
+      isPrivacyMode = !isPrivacyMode;
+      refreshAll();
+    });
+
+    document.getElementById("darkModeToggleBtn").addEventListener("click", () => {
+      isDarkMode = !isDarkMode;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDarkMode ? "dark" : "light");
+      } catch (e) {}
+      applyThemeUI();
+      refreshAll();
+    });
 
     document.querySelectorAll("#chartModeSwitch button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2695,7 +2844,7 @@
       const rows = movimenti.map(m => [
         `"${String(m.nome || "").replace(/"/g, '""')}"`,
         `"${String(m.broker || "Non specificato").replace(/"/g, '""')}"`,
-        `"${fmtEur(m.importo)}"`,
+        `"€ ${fmtNumIt(m.importo)}"`,
         `"${String(m.isin || "N/A").replace(/"/g, '""')}"`,
         `"${String(m.macro || "").replace(/"/g, '""')}"`,
         `"${String(m.micro || "").replace(/"/g, '""')}"`,
@@ -2746,6 +2895,7 @@
     });
 
     document.getElementById("etfSharesInput").addEventListener("input", (e) => {
+      if (isPrivacyMode) return;
       const raw = e.target.value.trim();
       if (!raw) {
         customEtfShares = null;
@@ -2796,6 +2946,7 @@
       }
     });
 
+    initTheme();
     updateMicroDropdown("Azionariato");
     loadState();
     if (customEtfShares) {
