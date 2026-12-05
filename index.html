@@ -934,7 +934,7 @@
           <span id="brokerCountBadge" style="font-size:0.8rem; font-weight:600; background:#eff6ff; color:var(--primary); padding:4px 10px; border-radius:999px;">3 intermediari attivi</span>
           <div class="segmented-switch" id="brokerViewSwitch" role="group" aria-label="Vista Ripartizione Broker">
             <button type="button" class="active" data-widget-mode="table">Tabella</button>
-            <button type="button" class="button" data-widget-mode="chart">Grafico</button>
+            <button type="button" data-widget-mode="chart">Grafico</button>
           </div>
         </div>
       </div>
@@ -1105,7 +1105,6 @@
 
     const STORAGE_KEY = "portafoglio_2conti_v3";
     const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg";
-    // Puoi incollare qui l'URL /exec della tua Web App prima di caricare il file su GitHub:
     const DEFAULT_GAS_WEBAPP_URL = "";
     const DEFAULT_GAS_API_KEY = "2conti_197319832007";
 
@@ -1246,12 +1245,37 @@
       { id: 7, nome: "Conto Deposito BBVA", importo: 2500.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito non vincolato", data: "24/11/2026", orizzonte: "Breve termine", broker: "BBVA" }
     ];
 
+    const DEFAULT_MARKET_QUOTES = {
+      "IT0005713547": { price: 100.07, date: "27/11/2026", type: "bond" },
+      "IT0005735201": { price: 101.68, date: "27/11/2026", type: "bond" },
+      "IE00B4L5Y983": { price: 127.17, date: "27/11/2026", type: "etf" }
+    };
+
+    const DEFAULT_ETF_SHARES = 38.787091;
+
     let movimenti = [];
     let targets = { ...DEFAULT_TARGETS };
+    let MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
+    let customEtfShares = DEFAULT_ETF_SHARES;
     let currentView = "assetClass";
     let chartValueMode = "percent";
     let activeFilter = null;
     let chartInstance = null;
+    let etfWidgetMode = "table";
+    let bondWidgetMode = "table";
+    let brokerWidgetMode = "table";
+    let etfChartInstance = null;
+    let bondChartInstance = null;
+    let brokerChartInstance = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function getBrokerColor(brokerName, idx = 0) {
       if (BROKER_COLORS[brokerName]) return BROKER_COLORS[brokerName];
@@ -1301,7 +1325,7 @@
       const microSelect = document.getElementById("newMicro");
       const options = MICRO_OPTIONS_BY_MACRO[macroValue] || ["Altro"];
       microSelect.innerHTML = options
-        .map(opt => `<option value="${opt}">${opt}</option>`)
+        .map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
         .join("");
 
       const orizzonteSelect = document.getElementById("newOrizzonte");
@@ -1385,7 +1409,7 @@
       MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
     }
 
-    async function fetchFromCloud(isInitial = false) {
+    async function fetchFromCloud() {
       if (!gasWebAppUrl) {
         setSyncStatus("", "Configura Drive");
         return false;
@@ -1400,7 +1424,6 @@
           throw new Error(data && data.message ? data.message : "Errore risposta Drive");
         }
         if (data.empty) {
-          // Il foglio su Drive è ancora vuoto: inizializziamo con i dati attuali
           await pushToCloud();
           return true;
         }
@@ -1536,13 +1559,13 @@
 
         return `
           <tr>
-            <td><strong>${rule.micro}</strong><div style="font-size:0.76rem; color:var(--muted);">Investito: ${fmtEur(cap)}</div></td>
-            <td class="num">${rule.ritenuta}</td>
-            <td class="num">${rule.bolloText}</td>
-            <td class="num">${rule.gestioneText}</td>
-            <td class="num">${rule.ingresso}</td>
-            <td class="num">${rule.uscita}</td>
-            <td class="num">${rule.tenutaText}</td>
+            <td><strong>${escapeHtml(rule.micro)}</strong><div style="font-size:0.76rem; color:var(--muted);">Investito: ${fmtEur(cap)}</div></td>
+            <td class="num">${escapeHtml(rule.ritenuta)}</td>
+            <td class="num">${escapeHtml(rule.bolloText)}</td>
+            <td class="num">${escapeHtml(rule.gestioneText)}</td>
+            <td class="num">${escapeHtml(rule.ingresso)}</td>
+            <td class="num">${escapeHtml(rule.uscita)}</td>
+            <td class="num">${escapeHtml(rule.tenutaText)}</td>
             <td class="num"><strong>${fmtEur(rowCost)}</strong></td>
           </tr>
         `;
@@ -1601,12 +1624,12 @@
         const gapPrefix = item.gap > 0.005 ? "+" : "";
         return `
           <tr>
-            <td><span class="dot" style="background:${item.color}"></span><strong>${item.label}</strong></td>
+            <td><span class="dot" style="background:${item.color}"></span><strong>${escapeHtml(item.label)}</strong></td>
             <td class="num">${fmtEur(item.value)}</td>
             <td class="num">${fmtPct(item.pct)}</td>
             <td class="num">
               <input type="number" class="inline-target" step="0.5" min="0" max="100"
-                data-target-label="${item.label}" value="${item.targetPct}" /> %
+                data-target-label="${escapeHtml(item.label)}" value="${item.targetPct}" /> %
             </td>
             <td class="num ${gapClass}">${gapPrefix}${fmtEur(item.gap)}</td>
           </tr>
@@ -1662,7 +1685,7 @@
         const dotColor = getRowDotColor(m);
         const currentBroker = m.broker || "Non specificato";
         const brokerOptions = knownBrokers.map(b =>
-          `<option value="${b}" ${b === currentBroker ? "selected" : ""}>${b}</option>`
+          `<option value="${escapeHtml(b)}" ${b === currentBroker ? "selected" : ""}>${escapeHtml(b)}</option>`
         ).join("");
 
         return `
@@ -1670,20 +1693,20 @@
             <td>
               <div class="strumento-cell">
                 <span class="dot" style="background:${dotColor}"></span>
-                <strong>${m.nome}</strong>
+                <strong>${escapeHtml(m.nome)}</strong>
               </div>
             </td>
             <td>
               <select class="inline-broker-select" data-broker-id="${m.id}" title="Cambia Broker / Banca">
                 ${brokerOptions}
-                ${!knownBrokers.includes(currentBroker) ? `<option value="${currentBroker}" selected>${currentBroker}</option>` : ""}
+                ${!knownBrokers.includes(currentBroker) ? `<option value="${escapeHtml(currentBroker)}" selected>${escapeHtml(currentBroker)}</option>` : ""}
               </select>
             </td>
-            <td><code>${m.isin || "N/A"}</code></td>
-            <td>${m.macro}</td>
-            <td>${m.micro}</td>
-            <td>${m.orizzonte}</td>
-            <td>${m.data}</td>
+            <td><code>${escapeHtml(m.isin || "N/A")}</code></td>
+            <td>${escapeHtml(m.macro)}</td>
+            <td>${escapeHtml(m.micro)}</td>
+            <td>${escapeHtml(m.orizzonte)}</td>
+            <td>${escapeHtml(m.data)}</td>
             <td class="num">
               <span class="inline-amount-wrap">
                 <span style="color:var(--muted); font-weight:600;">€</span>
@@ -1738,6 +1761,8 @@
       tbody.querySelectorAll("[data-delete-id]").forEach(btn => {
         btn.addEventListener("click", (e) => {
           const id = Number(e.target.dataset.deleteId);
+          const targetItem = movimenti.find(x => x.id === id);
+          if (targetItem && !confirm(`Eliminare "${targetItem.nome}" dal portafoglio?`)) return;
           movimenti = movimenti.filter(x => x.id !== id);
           saveState();
           refreshAll();
@@ -1937,23 +1962,6 @@
       });
     }
 
-    const DEFAULT_MARKET_QUOTES = {
-      "IT0005713547": { price: 100.07, date: "27/11/2026", type: "bond" },
-      "IT0005735201": { price: 101.68, date: "27/11/2026", type: "bond" },
-      "IE00B4L5Y983": { price: 127.17, date: "27/11/2026", type: "etf" }
-    };
-
-    let MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
-
-    const DEFAULT_ETF_SHARES = 38.787091;
-    let customEtfShares = DEFAULT_ETF_SHARES;
-    let etfWidgetMode = "table";
-    let bondWidgetMode = "table";
-    let brokerWidgetMode = "table";
-    let etfChartInstance = null;
-    let bondChartInstance = null;
-    let brokerChartInstance = null;
-
     function showRefreshStatus(targetScope, success) {
       const statusId = targetScope === "bond" ? "bondRefreshStatus" : "etfRefreshStatus";
       const el = document.getElementById(statusId);
@@ -2147,7 +2155,7 @@
         const priceInputHtml = `
           <span class="inline-amount-wrap">
             <span style="color:var(--muted); font-weight:600;">€</span>
-            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${e.isin}" value="${fmtNumIt(q.price)}" title="Modifica prezzo di mercato" />
+            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${escapeHtml(e.isin)}" value="${fmtNumIt(q.price)}" title="Modifica prezzo di mercato" />
           </span>
         `;
 
@@ -2159,7 +2167,7 @@
 
           return `
             <tr>
-              <td><strong>${e.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${e.isin}</code> • ${customEtfShares.toFixed(6).replace(/\.?0+$/, "").replace(".", ",")} quote</div></td>
+              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code> • ${customEtfShares.toFixed(6).replace(/\.?0+$/, "").replace(".", ",")} quote</div></td>
               <td class="num">${priceInputHtml}</td>
               <td class="num">${fmtEur(inv)}</td>
               <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
@@ -2169,7 +2177,7 @@
         } else {
           return `
             <tr>
-              <td><strong>${e.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${e.isin}</code></div></td>
+              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code></div></td>
               <td class="num">${priceInputHtml}</td>
               <td class="num">${fmtEur(inv)}</td>
               <td class="num" style="color:var(--muted);">—</td>
@@ -2242,9 +2250,9 @@
 
         return `
           <tr>
-            <td><strong>${b.nome}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${b.isin}</code></div></td>
+            <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(b.isin)}</code></div></td>
             <td class="num">
-              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${b.isin}" value="${fmtNumIt(q.price)}" title="Modifica quotazione corso secco" />
+              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(b.isin)}" value="${fmtNumIt(q.price)}" title="Modifica quotazione corso secco" />
             </td>
             <td class="num">${fmtEur(inv)}</td>
             <td class="num"><strong>${fmtEur(mktVal)}</strong></td>
@@ -2328,7 +2336,7 @@
           .sort((a, z) => z[1] - a[1])
           .map(([mName, mVal]) => {
             const mPct = b.total > 0 ? ((mVal / b.total) * 100).toFixed(0) : 0;
-            return `<span style="display:inline-block; font-size:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:2px 6px; margin:2px 4px 2px 0;">${mName}: <strong>${mPct}%</strong></span>`;
+            return `<span style="display:inline-block; font-size:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:2px 6px; margin:2px 4px 2px 0;">${escapeHtml(mName)}: <strong>${mPct}%</strong></span>`;
           })
           .join("");
 
@@ -2344,11 +2352,11 @@
         }
 
         return `
-          <tr style="cursor:pointer;" data-filter-broker="${b.broker}" title="Clicca per filtrare la tabella movimenti su ${b.broker}">
+          <tr style="cursor:pointer;" data-filter-broker="${escapeHtml(b.broker)}" title="Clicca per filtrare la tabella movimenti su ${escapeHtml(b.broker)}">
             <td>
               <div class="strumento-cell">
                 <span class="dot" style="background:${color}"></span>
-                <strong>${b.broker}</strong>
+                <strong>${escapeHtml(b.broker)}</strong>
               </div>
               <div class="broker-bar-bg">
                 <div class="broker-bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%; background:${color};"></div>
@@ -2377,7 +2385,7 @@
       if (brokerList.length > 0 && total > 0) {
         const topB = brokerList[0];
         const topPct = (topB.total / total) * 100;
-        topConc.innerHTML = `Intermediario principale: <strong>${topB.broker}</strong> (${fmtEur(topB.total)} • ${fmtPct(topPct)})`;
+        topConc.innerHTML = `Intermediario principale: <strong>${escapeHtml(topB.broker)}</strong> (${fmtEur(topB.total)} • ${fmtPct(topPct)})`;
       } else {
         topConc.textContent = "";
       }
@@ -2483,6 +2491,8 @@
     });
 
     const costModal = document.getElementById("costModal");
+    const gasModal = document.getElementById("gasConfigModal");
+
     document.getElementById("openCostModalBtn").addEventListener("click", () => {
       renderCostModal();
       costModal.classList.add("open");
@@ -2494,8 +2504,9 @@
       if (e.target === costModal) costModal.classList.remove("open");
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && costModal.classList.contains("open")) {
-        costModal.classList.remove("open");
+      if (e.key === "Escape") {
+        if (costModal.classList.contains("open")) costModal.classList.remove("open");
+        if (gasModal.classList.contains("open")) gasModal.classList.remove("open");
       }
     });
 
@@ -2530,7 +2541,7 @@
 
       if (!nome || isNaN(importo) || importo < 0) return;
 
-      const nextId = movimenti.length > 0 ? Math.max(...movimenti.map(m => m.id)) + 1 : 1;
+      const nextId = movimenti.length > 0 ? Math.max(...movimenti.map(m => Number(m.id) || 0)) + 1 : 1;
       movimenti.unshift({
         id: nextId,
         nome,
@@ -2568,29 +2579,29 @@
     });
 
     document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      if (!confirm("Ripristinare i dati originali di 2Conti?")) return;
       movimenti = JSON.parse(JSON.stringify(DEFAULT_MOVIMENTI));
       targets = { ...DEFAULT_TARGETS };
       customEtfShares = DEFAULT_ETF_SHARES;
       MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
-      document.getElementById("etfSharesInput").value = "38,787091";
+      document.getElementById("etfSharesInput").value = String(DEFAULT_ETF_SHARES).replace(".", ",");
       activeFilter = null;
       saveState();
       refreshAll();
     });
 
     document.getElementById("saveSingleHtmlBtn").addEventListener("click", () => {
-      let sourceHtml = document.documentElement.outerHTML;
-      sourceHtml = "<!DOCTYPE html>\n" + sourceHtml;
+      let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       sourceHtml = sourceHtml.replace(
-        /const DEFAULT_MOVIMENTI = \[([\s\S]*?)\];/,
+        /const DEFAULT_MOVIMENTI = \[[\s\S]*?\n    \];/,
         `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`
       );
       sourceHtml = sourceHtml.replace(
-        /const DEFAULT_TARGETS = \{([\s\S]*?)\};/,
+        /const DEFAULT_TARGETS = \{[\s\S]*?\n    \};/,
         `const DEFAULT_TARGETS = ${JSON.stringify(targets, null, 6)};`
       );
       sourceHtml = sourceHtml.replace(
-        /const DEFAULT_MARKET_QUOTES = \{([\s\S]*?)\};/,
+        /const DEFAULT_MARKET_QUOTES = \{[\s\S]*?\n    \};/,
         `const DEFAULT_MARKET_QUOTES = ${JSON.stringify(MARKET_QUOTES_BY_ISIN, null, 6)};`
       );
       if (typeof customEtfShares === "number" && customEtfShares > 0) {
@@ -2600,11 +2611,11 @@
         );
       }
       sourceHtml = sourceHtml.replace(
-        /const DEFAULT_GAS_WEBAPP_URL = "[^"]*";/,
+        /const DEFAULT_GAS_WEBAPP_URL = ["'][^"']*["'];/,
         `const DEFAULT_GAS_WEBAPP_URL = ${JSON.stringify(gasWebAppUrl)};`
       );
       sourceHtml = sourceHtml.replace(
-        /const DEFAULT_GAS_API_KEY = "[^"]*";/,
+        /const DEFAULT_GAS_API_KEY = ["'][^"']*["'];/,
         `const DEFAULT_GAS_API_KEY = ${JSON.stringify(gasApiKey)};`
       );
       const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
@@ -2619,14 +2630,14 @@
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const headers = ["Strumento", "Broker", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
       const rows = movimenti.map(m => [
-        `"${m.nome.replace(/"/g, '""')}"`,
-        `"${(m.broker || "Non specificato").replace(/"/g, '""')}"`,
+        `"${String(m.nome || "").replace(/"/g, '""')}"`,
+        `"${String(m.broker || "Non specificato").replace(/"/g, '""')}"`,
         `"${fmtEur(m.importo)}"`,
-        `"${m.isin}"`,
-        `"${m.macro}"`,
-        `"${m.micro}"`,
-        `"${m.data}"`,
-        `"${m.orizzonte}"`
+        `"${String(m.isin || "N/A").replace(/"/g, '""')}"`,
+        `"${String(m.macro || "").replace(/"/g, '""')}"`,
+        `"${String(m.micro || "").replace(/"/g, '""')}"`,
+        `"${String(m.data || "").replace(/"/g, '""')}"`,
+        `"${String(m.orizzonte || "").replace(/"/g, '""')}"`
       ].join(";"));
       const csv = [headers.join(";"), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -2681,7 +2692,6 @@
       renderPerformanceWidgets();
     });
 
-    const gasModal = document.getElementById("gasConfigModal");
     function openGasModal() {
       document.getElementById("gasUrlInput").value = gasWebAppUrl || "";
       document.getElementById("gasKeyInput").value = gasApiKey || DEFAULT_GAS_API_KEY;
@@ -2697,14 +2707,14 @@
       const key = document.getElementById("gasKeyInput").value;
       saveGasConfig(url, key);
       gasModal.classList.remove("open");
-      await fetchFromCloud(true);
+      await fetchFromCloud();
     });
     document.getElementById("pullFromCloudBtn").addEventListener("click", async () => {
       const url = document.getElementById("gasUrlInput").value;
       const key = document.getElementById("gasKeyInput").value;
       saveGasConfig(url, key);
       gasModal.classList.remove("open");
-      await fetchFromCloud(false);
+      await fetchFromCloud();
     });
     document.getElementById("pushToCloudBtn").addEventListener("click", async () => {
       const url = document.getElementById("gasUrlInput").value;
@@ -2717,7 +2727,7 @@
       if (!gasWebAppUrl) {
         openGasModal();
       } else {
-        fetchFromCloud(false);
+        fetchFromCloud();
       }
     });
 
@@ -2728,7 +2738,7 @@
     }
     refreshAll();
     if (gasWebAppUrl) {
-      fetchFromCloud(true);
+      fetchFromCloud();
     } else {
       setSyncStatus("", "Configura Drive");
     }
