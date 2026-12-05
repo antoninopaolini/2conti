@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2Conti - Monitora il tuo portafoglio investimenti</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ffffff' stroke-width='4' stroke-dasharray='36 16'/%3E%3C/svg%3E" />
+  <title>2Conti - Per uno sguardo ai 4 spiccioli in portafoglio!</title>
+  <link rel="icon" type="image/png" href="2Conti_Favicon.png" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
@@ -48,16 +48,21 @@
       gap: 12px;
     }
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+      background: transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #ffffff;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      overflow: hidden;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     header h1 {
       font-size: 1.75rem;
@@ -723,10 +728,7 @@
     <header>
       <div class="brand-title">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
-            <path d="M22 12A10 10 0 0 0 12 2v10z" />
-          </svg>
+          <img src="2Conti.png" alt="Icona 2Conti" />
         </div>
         <div>
           <h1>2Conti</h1>
@@ -838,6 +840,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span id="etfTotGainBadge" class="neg">-€ 106,88 (-2,12%)</span>
+            <button type="button" class="btn-outline" id="autoEtfBtn" title="Aggiorna automaticamente da Borsa Italiana tramite Google Drive">⚡ Auto</button>
             <button type="button" class="btn-outline" id="refreshEtfBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
             <div class="segmented-switch" id="etfViewSwitch" role="group" aria-label="Vista Performance ETF">
               <button type="button" class="active" data-widget-mode="table">Tabella</button>
@@ -888,10 +891,11 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="pos" id="bondTotGainBadge">+€ 91,00 (+0,61%)</span>
+            <button type="button" class="btn-outline" id="autoBondBtn" title="Aggiorna automaticamente da Borsa Italiana tramite Google Drive">⚡ Auto</button>
             <button type="button" class="btn-outline" id="refreshBondBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
             <div class="segmented-switch" id="bondViewSwitch" role="group" aria-label="Vista Performance Obbligazioni">
               <button type="button" class="active" data-widget-mode="table">Tabella</button>
-              <button type="button" data-widget-mode="chart">Grafico</button>
+              <button type="button" class="button" data-widget-mode="chart">Grafico</button>
             </div>
           </div>
         </div>
@@ -2010,6 +2014,65 @@
       }
     }
 
+    async function fetchAutoQuotesFromCloud(scope) {
+      if (!gasWebAppUrl) {
+        openGasModal();
+        return;
+      }
+
+      const statusId = scope === "bond" ? "bondRefreshStatus" : "etfRefreshStatus";
+      const el = document.getElementById(statusId);
+      if (el) {
+        el.textContent = "⏳ Aggiornamento da Borsa Italiana...";
+        el.style.color = "var(--primary)";
+        el.classList.add("show");
+      }
+
+      try {
+        const res = await fetch(gasWebAppUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            key: gasApiKey,
+            action: "refreshQuotes"
+          })
+        });
+        const data = await res.json();
+        if (!data || data.status !== "ok") {
+          throw new Error(data && data.message ? data.message : "Errore aggiornamento quotazioni");
+        }
+
+        if (data.marketQuotes && typeof data.marketQuotes === "object") {
+          MARKET_QUOTES_BY_ISIN = { ...MARKET_QUOTES_BY_ISIN, ...data.marketQuotes };
+          saveLocalCache();
+          renderPerformanceWidgets();
+        }
+
+        const updatedCount = Array.isArray(data.updated) ? data.updated.length : 0;
+        const skippedCount = Array.isArray(data.skipped) ? data.skipped.length : 0;
+
+        if (el) {
+          if (updatedCount > 0 && skippedCount === 0) {
+            el.textContent = `✓ Aggiornate ${updatedCount} quotazioni`;
+            el.style.color = "var(--green)";
+          } else if (updatedCount > 0) {
+            el.textContent = `✓ Aggiornate ${updatedCount} (${skippedCount} invariate)`;
+            el.style.color = "var(--amber)";
+          } else {
+            el.textContent = "ℹ Valori invariati (nessuna nuova lettura)";
+            el.style.color = "var(--muted)";
+          }
+          el.classList.add("show");
+          clearTimeout(el._timer);
+          el._timer = setTimeout(() => el.classList.remove("show"), 4000);
+        }
+      } catch (err) {
+        console.error("Errore fetchAutoQuotesFromCloud:", err);
+        showRefreshStatus(scope, false);
+      }
+    }
+
     function buildPerfBarChart(existingChart, canvasId, labels, investedVals, marketVals) {
       if (typeof Chart === "undefined") return existingChart;
       if (existingChart) existingChart.destroy();
@@ -2649,6 +2712,8 @@
       URL.revokeObjectURL(url);
     });
 
+    document.getElementById("autoEtfBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("etf"));
+    document.getElementById("autoBondBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("bond"));
     document.getElementById("refreshEtfBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("etf"));
     document.getElementById("refreshBondBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("bond"));
 
