@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2Conti - Per uno sguardo ai 4 spiccioli in portafoglio!</title>
+  <title>2Conti - Per uno sguardo ai 2 spiccioli in portafoglio!</title>
   <link rel="icon" type="image/png" href="2Conti_Favicon.png" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
@@ -55,20 +55,32 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 24px;
+      padding: 20px;
     }
     .container { max-width: 1220px; margin: 0 auto; }
+
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 20px;
       position: relative;
     }
-    .header-top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .brand-title { display: flex; align-items: center; gap: 12px; }
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
     .brand-icon {
       width: 44px;
       height: 44px;
@@ -81,19 +93,68 @@
       overflow: hidden;
     }
     .brand-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    header h1 { font-size: 1.75rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.15; }
-    header p { color: var(--muted); font-size: 0.95rem; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    header h1 { font-size: 1.65rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.15; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+
+    .header-right-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
+
+    /* Compact Privacy Toggle Switch */
+    .privacy-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px 4px 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .privacy-toggle-wrap:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .privacy-toggle-wrap.active {
+      background: var(--pill-bg);
+      border-color: var(--pill-border);
+      color: var(--primary);
+    }
+    .toggle-track {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--input-border);
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .privacy-toggle-wrap.active .toggle-track {
+      background: var(--primary);
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    .privacy-toggle-wrap.active .toggle-thumb {
+      transform: translateX(14px);
+    }
+
     .btn {
       border: none;
       background: transparent;
@@ -169,11 +230,11 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 285px;
+      width: 290px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
       padding: 8px;
       z-index: 950;
       display: none;
@@ -221,6 +282,8 @@
       color: var(--muted);
       border: 1px solid var(--border);
     }
+    .menu-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .menu-badge.err { background: var(--danger-hover); color: var(--red); border-color: #fecaca; }
 
     .segmented-switch {
       display: inline-flex;
@@ -270,30 +333,114 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 24px;
-      margin-bottom: 24px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
     }
     @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .main-grid .card { margin-bottom: 0; }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .card-title { font-size: 1.1rem; font-weight: 700; }
-    .chart-wrap { position: relative; height: 380px; width: 100%; }
+    .card-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .widget-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .widget-icon svg {
+      display: block;
+    }
+    .card-title { font-size: 1.08rem; font-weight: 700; }
+
+    /* Swipeable Pie Card */
+    .pie-hero-card {
+      margin-bottom: 20px;
+    }
+    .pie-swipe-stage {
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+      border-radius: 12px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .pie-swipe-stage:active { cursor: grabbing; }
+    .pie-swipe-stage.slide-out-right {
+      transform: translateX(48px);
+      opacity: 0.25;
+    }
+    .pie-swipe-stage.slide-in-from-left {
+      transform: translateX(-48px);
+      opacity: 0.25;
+      transition: none;
+    }
+    .chart-wrap { position: relative; height: 360px; width: 100%; }
+
+    .pie-dots-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .pie-view-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+    .pie-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .pie-dot-btn {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pie-dot-btn:hover {
+      border-color: var(--primary);
+      transform: scale(1.15);
+    }
+    .pie-dot-btn.active {
+      width: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
     .history-chart-wrap { position: relative; height: 340px; width: 100%; }
     .series-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .series-chip {
@@ -430,24 +577,6 @@
     }
     .status-toast { font-size: 0.82rem; color: var(--green); font-weight: 600; opacity: 0; transition: opacity 0.25s ease; }
     .status-toast.show { opacity: 1; }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .sync-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .sync-badge.syncing { background: var(--pill-bg); color: var(--primary); border-color: #bfdbfe; }
-    .sync-badge.err { background: var(--danger-hover); color: var(--red); border-color: #fecaca; }
-    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
     .broker-bar-bg { width: 100%; height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .broker-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
@@ -519,8 +648,8 @@
     .cost-stat-note { font-size: 0.78rem; color: var(--muted); }
 
     html, body { max-width: 100%; overflow-x: hidden; }
-    .container, header, .header-actions, .main-grid, #perfWidgetsSection, .card, .table-wrap { min-width: 0; }
-    .main-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .container, header, .main-grid, #perfWidgetsSection, .card, .table-wrap { min-width: 0; }
+    .main-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     #perfWidgetsSection { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .card { width: 100%; }
 
@@ -530,24 +659,18 @@
 
     @media (max-width: 768px) {
       body { padding: 12px; }
-      .container { width: 100%; max-width: 100%; }
-      header { width: 100%; flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
-      .header-top-row { width: 100%; }
-      header h1 { font-size: 1.5rem; }
-      header p { font-size: 0.9rem; }
-      .header-actions { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
-      .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; padding: 5px; gap: 5px; }
-      .controls .btn { width: 100%; text-align: center; padding: 9px 6px; font-size: 0.8rem; }
-      .header-actions > .btn-outline { width: 100%; text-align: center; padding: 10px 12px; justify-content: center; }
-      .hamburger-wrapper { width: 100%; justify-content: flex-end; }
-      .hamburger-btn { width: 100%; height: 38px; }
-      .hamburger-dropdown { width: 100%; right: 0; left: 0; }
+      header { margin-bottom: 14px; }
+      header h1 { font-size: 1.4rem; }
+      header p { font-size: 0.82rem; }
+      .privacy-toggle-label { display: none; }
+      .privacy-toggle-wrap { padding: 4px 7px; gap: 5px; }
+      .hamburger-dropdown { width: 270px; }
       .main-grid, #perfWidgetsSection { display: grid; grid-template-columns: minmax(0, 1fr) !important; width: 100%; gap: 14px; margin-bottom: 14px; }
       .card { width: 100%; max-width: 100%; padding: 15px 14px; border-radius: 14px; margin-bottom: 14px; }
       .main-grid .card, #perfWidgetsSection .card { margin-bottom: 0; }
       .card-header { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
       .card-title { font-size: 1.02rem; }
-      .chart-wrap { width: 100%; height: 290px; }
+      .chart-wrap { width: 100%; height: 280px; }
       .history-chart-wrap { height: 280px; }
       .pension-chart-wrap { height: 300px; }
       .segmented-switch { width: 100%; display: flex; }
@@ -568,10 +691,6 @@
       .cost-summary-strip { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
 
-    @media (max-width: 520px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 390px) { .controls { grid-template-columns: minmax(0, 1fr); } }
-
-    .btn-outline.privacy-active { background: var(--pill-bg); color: var(--primary); border-color: var(--pill-border); }
     .privacy-mask {
       display: inline-block;
       letter-spacing: 0.08em;
@@ -583,8 +702,8 @@
       border-radius: 6px;
       font-size: 0.85em;
     }
-    html.dark .sync-badge.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
-    html.dark .sync-badge.err { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+    html.dark .menu-badge.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    html.dark .menu-badge.err { background: rgba(248, 113, 113, 0.16); color: #f87171; }
     html.dark .fitd-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
     html.dark .fitd-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     html.dark .fitd-na { background: var(--surface-alt); color: var(--muted); }
@@ -601,25 +720,26 @@
           </div>
           <div>
             <h1>2Conti</h1>
-            <p>Per uno sguardo ai 4 spiccioli in portafoglio!</p>
+            <p>Per uno sguardo ai 2 spiccioli in portafoglio!</p>
           </div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <div class="controls" role="tablist">
-          <button class="btn active" data-view="assetClass">Per Asset Class</button>
-          <button class="btn" data-view="strumenti">Per Singolo Strumento</button>
-          <button class="btn" data-view="orizzonte">Per Orizzonte</button>
-          <button class="btn" data-view="broker">Per Broker</button>
-          <button class="btn" data-view="target">Attuale vs Target</button>
+      <div class="header-right-controls">
+        <div
+          class="privacy-toggle-wrap active"
+          id="privacyToggleBtn"
+          role="switch"
+          aria-checked="true"
+          tabindex="0"
+          title="Mostra o nascondi gli importi sensibili"
+        >
+          <span id="privacyIcon">🙈</span>
+          <span class="privacy-toggle-label" id="privacyLabel">Privacy</span>
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
         </div>
-        <button class="btn-outline privacy-active" id="privacyToggleBtn" title="Mostra o nascondi gli importi sensibili">👁️ Mostra Dati</button>
-        <span class="sync-badge" id="cloudSyncBadge" title="Clicca per configurare l'URL della Web App Google Apps Script">
-          <span class="sync-dot"></span>
-          <span id="cloudSyncText">Drive non collegato</span>
-        </span>
-        <button class="btn-outline" id="syncNowBtn" title="Ricarica i dati dal foglio Google Drive">↻ Sincronizza</button>
 
         <div class="hamburger-wrapper" id="hamburgerWrapper">
           <button type="button" class="hamburger-btn" id="hamburgerToggleBtn" aria-label="Menu principale" aria-expanded="false" title="Menu opzioni e app">
@@ -631,10 +751,24 @@
           </button>
 
           <div class="hamburger-dropdown" id="hamburgerDropdown" role="menu">
+            <button type="button" class="menu-item" id="syncNowBtn" role="menuitem" title="Ricarica i dati dal foglio Google Drive">
+              <span class="menu-item-left">
+                <span>↻</span>
+                <span>Sincronizza</span>
+              </span>
+              <span class="menu-badge" id="cloudSyncText">Drive</span>
+            </button>
+            <button type="button" class="menu-item" id="openGasModalMenuBtn" role="menuitem" title="Configura l'URL della Web App Google Apps Script">
+              <span class="menu-item-left">
+                <span>☁️</span>
+                <span>Configura Drive</span>
+              </span>
+              <span class="menu-badge" id="driveStatusDotBadge">GAS</span>
+            </button>
             <button type="button" class="menu-item" id="darkModeToggleBtn" role="menuitem" title="Attiva o disattiva il tema scuro">
               <span class="menu-item-left">
                 <span id="darkModeIcon">🌙</span>
-                <span id="darkModeLabel">Tema Scuro (Dark)</span>
+                <span id="darkModeLabel">Tema Scuro</span>
               </span>
               <span class="menu-badge" id="darkModeBadge">OFF</span>
             </button>
@@ -658,21 +792,21 @@
 
             <div class="menu-divider"></div>
             <div class="menu-section-label">App Banche &amp; Broker</div>
-            <a href="https://www.bnl.it" class="menu-item app-deep-link" data-app="bnl" role="menuitem">
+            <a href="https://play.google.com/store/search?q=bnl&c=apps" class="menu-item app-deep-link" data-app="bnl" role="menuitem">
               <span class="menu-item-left">
                 <span class="dot" style="background:#00875a; margin-right:0;"></span>
                 <span>Apri BNL</span>
               </span>
               <span class="menu-badge">App ↗</span>
             </a>
-            <a href="https://de.scalable.capital/cockpit" class="menu-item app-deep-link" data-app="scalable" role="menuitem">
+            <a href="https://play.google.com/store/search?q=scalable+capital&c=apps" class="menu-item app-deep-link" data-app="scalable" role="menuitem">
               <span class="menu-item-left">
                 <span class="dot" style="background:#2563eb; margin-right:0;"></span>
                 <span>Apri Scalable Capital</span>
               </span>
               <span class="menu-badge">App ↗</span>
             </a>
-            <a href="https://www.bbva.it" class="menu-item app-deep-link" data-app="bbva" role="menuitem">
+            <a href="https://play.google.com/store/search?q=bbva&c=apps" class="menu-item app-deep-link" data-app="bbva" role="menuitem">
               <span class="menu-item-left">
                 <span class="dot" style="background:#0284c7; margin-right:0;"></span>
                 <span>Apri BBVA</span>
@@ -763,54 +897,44 @@
     </section>
 
     <div id="portfolioMainContent">
-      <section class="main-grid">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title" id="chartTitle">Ripartizione per Asset Class</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span class="filter-pill" id="resetFilter" title="Clicca per rimuovere filtro">Filtro attivo ✕</span>
-              <div class="segmented-switch" id="chartModeSwitch" role="group" aria-label="Modalità visualizzazione etichette grafico">
-                <button type="button" class="active" data-mode="percent">Percentuali (%)</button>
-                <button type="button" data-mode="absolute">Valori Assoluti (€)</button>
-              </div>
+      <!-- 1. Torta in primo piano con swipe da sx verso destra e puntini -->
+      <section class="card pie-hero-card" id="pieHeroSection">
+        <div class="card-header">
+          <div class="card-title" id="chartTitle">Ripartizione per Asset Class</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="filter-pill" id="resetFilter" title="Clicca per rimuovere filtro">Filtro attivo ✕</span>
+            <div class="segmented-switch" id="chartModeSwitch" role="group" aria-label="Modalità visualizzazione etichette grafico">
+              <button type="button" class="active" data-mode="percent">Percentuali (%)</button>
+              <button type="button" data-mode="absolute">Valori Assoluti (€)</button>
             </div>
           </div>
+        </div>
+
+        <div class="pie-swipe-stage" id="pieSwipeStage">
           <div class="chart-wrap">
             <canvas id="portfolioChart"></canvas>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Confronto con Target</div>
-            <span style="font-size:0.8rem; color:var(--muted);">Target modificabile %</span>
+        <div class="pie-dots-bar">
+          <div class="pie-view-label" id="pieCurrentViewLabel">Asset Class</div>
+          <div class="pie-dots" id="pieDotsContainer" role="tablist" aria-label="Seleziona vista grafico a torta">
+            <button type="button" class="pie-dot-btn active" data-view="assetClass" aria-label="Asset Class" title="Asset Class"></button>
+            <button type="button" class="pie-dot-btn" data-view="strumenti" aria-label="Strumento" title="Strumento"></button>
+            <button type="button" class="pie-dot-btn" data-view="orizzonte" aria-label="Orizzonte" title="Orizzonte"></button>
+            <button type="button" class="pie-dot-btn" data-view="broker" aria-label="Broker" title="Broker"></button>
+            <button type="button" class="pie-dot-btn" data-view="target" aria-label="Target" title="Target"></button>
           </div>
-          <div class="table-wrap">
-            <table id="summaryTable">
-              <thead>
-                <tr>
-                  <th>Asset Class</th>
-                  <th class="num">Attuale</th>
-                  <th class="num">%</th>
-                  <th class="num">Target %</th>
-                  <th class="num">GAP (€)</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div id="targetWarning" style="margin-top:10px; font-size:0.82rem; color:var(--amber); font-weight:600; display:none;"></div>
         </div>
       </section>
 
-      <section class="card">
+      <!-- 2. Dettaglio Portafoglio -->
+      <section class="card" id="movementsSection">
         <div class="card-header">
-          <div>
-            <div class="title-with-info">
-              <span class="card-title" id="movementsTitle">Dettaglio e Modifica Importi in Portafoglio</span>
-              <button type="button" class="info-btn" id="openCostModalBtn" title="Visualizza riepilogo costi e fiscalità per Micro Asset-Class" aria-label="Info costi e fiscalità">i</button>
-            </div>
-            <div style="font-size:0.83rem; color:var(--muted); margin-top:2px;">Modifica direttamente gli importi nella colonna <strong>Importo (€)</strong> o il <strong>Broker / Banca</strong></div>
+          <div class="title-with-info">
+            <span class="widget-icon" aria-hidden="true">📋</span>
+            <span class="card-title" id="movementsTitle">Dettaglio Portafoglio</span>
+            <button type="button" class="info-btn" id="openCostModalBtn" title="Visualizza riepilogo costi e fiscalità per Micro Asset-Class" aria-label="Info costi e fiscalità">i</button>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <span class="status-toast" id="editToast">✓ Portafoglio aggiornato</span>
@@ -838,11 +962,20 @@
         </div>
       </section>
 
+      <!-- 3. Performance ETF & Obbligazioni -->
       <section class="main-grid" id="perfWidgetsSection">
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
             <div>
-              <div class="card-title">Performance ETF</div>
+              <div class="card-title-group">
+                <span class="widget-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                    <polyline points="16 7 22 7 22 13"></polyline>
+                  </svg>
+                </span>
+                <span class="card-title">Performance ETF</span>
+              </div>
               <div id="etfSubInfo" style="font-size:0.8rem; color:var(--muted);">Borsa Italiana (SWDA) al 27/11/2026: € 127,17</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -851,7 +984,7 @@
               <button type="button" class="btn-outline" id="refreshEtfBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="etfViewSwitch" role="group" aria-label="Vista Performance ETF">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
-                <button type="button" data-widget-mode="chart">Grafico</button>
+                <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
               </div>
             </div>
           </div>
@@ -892,7 +1025,15 @@
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
             <div>
-              <div class="card-title">Performance Obbligazioni</div>
+              <div class="card-title-group">
+                <span class="widget-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                    <polyline points="16 7 22 7 22 13"></polyline>
+                  </svg>
+                </span>
+                <span class="card-title">Performance Obbligazioni</span>
+              </div>
               <div id="bondSubInfo" style="font-size:0.8rem; color:var(--muted);">Quotazioni corso secco MOT al 27/11/2026</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -901,7 +1042,7 @@
               <button type="button" class="btn-outline" id="refreshBondBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="bondViewSwitch" role="group" aria-label="Vista Performance Obbligazioni">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
-                <button type="button" data-widget-mode="chart">Grafico</button>
+                <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
               </div>
             </div>
           </div>
@@ -933,17 +1074,47 @@
         </div>
       </section>
 
+      <!-- 4. Confronto con Target -->
+      <section class="card" id="targetSummarySection">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="widget-icon" aria-hidden="true">🎯</span>
+            <span class="card-title">Confronto con Target</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--muted);">Target modificabile %</span>
+        </div>
+        <div class="table-wrap">
+          <table id="summaryTable">
+            <thead>
+              <tr>
+                <th>Asset Class</th>
+                <th class="num">Attuale</th>
+                <th class="num">%</th>
+                <th class="num">Target %</th>
+                <th class="num">GAP (€)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="targetWarning" style="margin-top:10px; font-size:0.82rem; color:var(--amber); font-weight:600; display:none;"></div>
+      </section>
+
+      <!-- 5. Ripartizione per Broker / Banca -->
       <section class="card" id="brokerWidgetSection">
         <div class="card-header">
           <div>
-            <div class="card-title">Ripartizione per Broker / Banca e Copertura FITD</div>
+            <div class="card-title-group">
+              <span class="widget-icon" aria-hidden="true">🏦</span>
+              <span class="card-title">Ripartizione per Broker / Banca e Copertura FITD</span>
+            </div>
             <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">Concentrazione per intermediario, composizione interna e monitoraggio soglia tutela depositi (€ 100.000 per banca)</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span id="brokerCountBadge" style="font-size:0.8rem; font-weight:600; background:#eff6ff; color:var(--primary); padding:4px 10px; border-radius:999px;">3 intermediari attivi</span>
             <div class="segmented-switch" id="brokerViewSwitch" role="group" aria-label="Vista Ripartizione Broker">
               <button type="button" class="active" data-widget-mode="table">Tabella</button>
-              <button type="button" data-widget-mode="chart">Grafico</button>
+              <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
             </div>
           </div>
         </div>
@@ -977,13 +1148,12 @@
         </div>
       </section>
 
+      <!-- 6. Andamento Patrimonio Storico (senza sottotitolo) -->
       <section class="card" id="historyTrendSection">
         <div class="card-header">
-          <div>
-            <div class="card-title">Andamento Patrimonio Storico (Valore Investito)</div>
-            <div id="historySourceInfo" style="font-size:0.82rem; color:var(--muted); margin-top:2px;">
-              Serie da foglio storico 2Conti su Drive • Capitale investito (escluso valore di mercato)
-            </div>
+          <div class="card-title-group">
+            <span class="widget-icon" aria-hidden="true">⏳</span>
+            <span class="card-title">Andamento Patrimonio Storico (Valore Investito)</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div class="segmented-switch" id="historyGranularitySwitch" role="group" aria-label="Granularità andamento storico">
@@ -1002,9 +1172,13 @@
         </div>
       </section>
 
-      <section class="card">
+      <!-- 7. Aggiungi Nuova Voce -->
+      <section class="card" id="addAssetSection">
         <div class="card-header">
-          <div class="card-title">+ Aggiungi Nuova Voce al Portafoglio</div>
+          <div class="card-title-group">
+            <span class="widget-icon" aria-hidden="true">➕</span>
+            <span class="card-title">Aggiungi Nuova Voce al Portafoglio</span>
+          </div>
           <span class="status-toast" id="addToast">✓ Voce aggiunta e grafici aggiornati!</span>
         </div>
         <form id="addAssetForm" class="form-grid">
@@ -1125,7 +1299,7 @@
 
       <div class="cost-summary-strip" id="costSummaryStrip"></div>
       <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
-        * Il costo annuo stimato comprende bollo (0,20% annuo o € 34,50 fisso su c/c se giacenza &gt; € 5.000,00), commissioni di gestione (TER) e spese di tenuta conto calcolati sugli importi attualmente inseriti in portafoglio. La ritenuta fiscale (12,50% titoli di Stato, 26,00% altri strumenti) si applica solo sulle plusvalenze/cedole realizzate.
+        * Il costo annuo stimato comprende bollo (0,20% annuo o € 34,20 fisso su c/c se giacenza &gt; € 5.000,00), commissioni di gestione (TER) e spese di tenuta conto calcolati sugli importi attualmente inseriti in portafoglio. La ritenuta fiscale (12,50% titoli di Stato, 26,00% altri strumenti) si applica solo sulle plusvalenze/cedole realizzate.
       </p>
     </div>
   </div>
@@ -1148,6 +1322,14 @@
     let gasWebAppUrl = DEFAULT_GAS_WEBAPP_URL;
     let gasApiKey = DEFAULT_GAS_API_KEY;
     let cloudSaveTimer = null;
+
+    const PIE_VIEWS_ORDER = [
+      { key: "assetClass", label: "Asset Class" },
+      { key: "strumenti", label: "Strumento" },
+      { key: "orizzonte", label: "Orizzonte" },
+      { key: "broker", label: "Broker" },
+      { key: "target", label: "Target" }
+    ];
 
     const DEFAULT_TARGETS = {
       "Liquidità Remunerata": 50.0,
@@ -1175,7 +1357,7 @@
       { micro: "BTP", ritenuta: "12,50%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
       { micro: "Conto deposito vincolato", ritenuta: "26,00%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
       { micro: "Conto deposito non vincolato", ritenuta: "26,00%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
-      { micro: "Conto corrente", ritenuta: "0,00%", bolloPct: 0, bolloFisso: 34.50, bolloText: "€ 34,50", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" }
+      { micro: "Conto corrente", ritenuta: "0,00%", bolloPct: 0, bolloFisso: 34.20, bolloText: "€ 34,20", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" }
     ];
 
     const ASSET_COLORS = {
@@ -1297,22 +1479,22 @@
       const labelEl = document.getElementById("darkModeLabel");
       const badgeEl = document.getElementById("darkModeBadge");
       if (iconEl) iconEl.textContent = isDarkMode ? "☀️" : "🌙";
-      if (labelEl) labelEl.textContent = isDarkMode ? "Tema Chiaro (Light)" : "Tema Scuro (Dark)";
-      if (badgeEl) badgeEl.textContent = isDarkMode ? "DARK" : "LIGHT";
+      if (labelEl) labelEl.textContent = isDarkMode ? "Tema Chiaro" : "Tema Scuro";
+      if (badgeEl) badgeEl.textContent = isDarkMode ? "ON" : "OFF";
     }
 
     function updatePrivacyUI() {
-      const btn = document.getElementById("privacyToggleBtn");
-      if (btn) {
-        if (isPrivacyMode) {
-          btn.innerHTML = "👁️ Mostra Dati";
-          btn.classList.add("privacy-active");
-          btn.title = "Modalità Privacy attiva: clicca per svelare importi e saldi";
-        } else {
-          btn.innerHTML = "🙈 Nascondi Dati";
-          btn.classList.remove("privacy-active");
-          btn.title = "Clicca per oscurare importi e saldi";
-        }
+      const toggleEl = document.getElementById("privacyToggleBtn");
+      const iconEl = document.getElementById("privacyIcon");
+      if (toggleEl) {
+        toggleEl.classList.toggle("active", isPrivacyMode);
+        toggleEl.setAttribute("aria-checked", String(isPrivacyMode));
+        toggleEl.title = isPrivacyMode
+          ? "Privacy attiva: clicca per mostrare gli importi"
+          : "Privacy disattivata: clicca per nascondere gli importi";
+      }
+      if (iconEl) {
+        iconEl.textContent = isPrivacyMode ? "🙈" : "👁️";
       }
       const sharesInput = document.getElementById("etfSharesInput");
       if (sharesInput) {
@@ -1579,18 +1761,10 @@
     }
 
     function renderHistoryTrendWidget() {
-      const infoEl = document.getElementById("historySourceInfo");
       const canvas = document.getElementById("historyTrendChart");
       if (!canvas || typeof Chart === "undefined") return;
       renderHistorySeriesToggles();
       const seriesData = buildAggregatedHistorySeries(historyGranularity);
-      const granLabels = { weekly: "Settimanale", monthly: "Mensile", annual: "Annuale", ytd: "YTD" };
-      if (infoEl) {
-        const demoNote = seriesData.isDemoSeries
-          ? " • Anteprima da movimenti attuali (in attesa di righe nel foglio storico su Drive)"
-          : " • Dati da foglio storico 2Conti su Drive";
-        infoEl.textContent = `Vista ${granLabels[historyGranularity] || "Mensile"} • Valore investito (escluso valore di mercato)${demoNote}`;
-      }
       if (historyChartInstance) historyChartInstance.destroy();
       const theme = getThemeColors();
       const datasets = [];
@@ -1699,12 +1873,20 @@
     }
 
     function setSyncStatus(state, text) {
-      const badge = document.getElementById("cloudSyncBadge");
-      const label = document.getElementById("cloudSyncText");
-      if (!badge || !label) return;
-      badge.classList.remove("ok", "syncing", "err");
-      if (state) badge.classList.add(state);
-      label.textContent = text;
+      const syncLabel = document.getElementById("cloudSyncText");
+      const driveBadge = document.getElementById("driveStatusDotBadge");
+      if (syncLabel) {
+        syncLabel.textContent = state === "ok" ? "OK" : (state === "syncing" ? "..." : (state === "err" ? "!" : "Drive"));
+        syncLabel.classList.remove("ok", "err");
+        if (state === "ok") syncLabel.classList.add("ok");
+        if (state === "err") syncLabel.classList.add("err");
+      }
+      if (driveBadge) {
+        driveBadge.textContent = text || (gasWebAppUrl ? "Collegato" : "Configura");
+        driveBadge.classList.remove("ok", "err");
+        if (state === "ok") driveBadge.classList.add("ok");
+        if (state === "err") driveBadge.classList.add("err");
+      }
     }
 
     function saveLocalCache() {
@@ -1737,6 +1919,9 @@
             customEtfShares = null;
           } else if (typeof saved.customEtfShares === "number" && saved.customEtfShares > 0) {
             customEtfShares = saved.customEtfShares;
+          } else if (saved.customEtfShares) {
+            const parsedSavedShares = parseItalianNumber(saved.customEtfShares);
+            customEtfShares = parsedSavedShares > 0 ? parsedSavedShares : DEFAULT_ETF_SHARES;
           } else {
             customEtfShares = DEFAULT_ETF_SHARES;
           }
@@ -1760,12 +1945,33 @@
       pensionData = { ...DEFAULT_PENSION_DATA };
     }
 
+    function extractCloudEtfShares(data) {
+      if (!data || typeof data !== "object") return null;
+      const candidates = [
+        data.customEtfShares,
+        data.etfShares,
+        data.swdaShares,
+        data.quoteSwda,
+        data.nQuoteSwda,
+        data.meta && (data.meta.customEtfShares ?? data.meta.etfShares ?? data.meta.swdaShares),
+        data.config && (data.config.customEtfShares ?? data.config.etfShares ?? data.config.swdaShares),
+        data.portfolio && (data.portfolio.customEtfShares ?? data.portfolio.etfShares ?? data.portfolio.swdaShares)
+      ];
+      for (const raw of candidates) {
+        if (raw !== undefined && raw !== null && String(raw).trim() !== "") {
+          const parsed = parseItalianNumber(raw);
+          if (parsed > 0) return parsed;
+        }
+      }
+      return null;
+    }
+
     async function fetchFromCloud() {
       if (!gasWebAppUrl) {
-        setSyncStatus("", "Configura Drive");
+        setSyncStatus("", "Configura");
         return false;
       }
-      setSyncStatus("syncing", "Sincronizzazione...");
+      setSyncStatus("syncing", "Sync...");
       try {
         const sep = gasWebAppUrl.includes("?") ? "&" : "?";
         const url = `${gasWebAppUrl}${sep}key=${encodeURIComponent(gasApiKey)}&t=${Date.now()}`;
@@ -1805,31 +2011,32 @@
         if (data.pensionData && typeof data.pensionData === "object") {
           pensionData = { ...DEFAULT_PENSION_DATA, ...data.pensionData };
         }
-        const parsedCloudShares = parseItalianNumber(data.customEtfShares);
-        if (!isNaN(parsedCloudShares) && parsedCloudShares > 0) {
-          customEtfShares = parsedCloudShares;
+        const cloudShares = extractCloudEtfShares(data);
+        if (cloudShares && cloudShares > 0) {
+          customEtfShares = cloudShares;
           const inp = document.getElementById("etfSharesInput");
           if (inp) inp.value = fmtSharesIt(customEtfShares);
         }
         saveLocalCache();
         refreshAll();
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-        setSyncStatus("ok", `Drive sincronizzato (${nowTime})`);
+        setSyncStatus("ok", `OK ${nowTime}`);
         return true;
       } catch (err) {
         console.error("Errore fetchFromCloud:", err);
-        setSyncStatus("err", "Errore sync Drive");
+        setSyncStatus("err", "Errore");
         return false;
       }
     }
 
     async function pushToCloud() {
       if (!gasWebAppUrl) {
-        setSyncStatus("", "Configura Drive");
+        setSyncStatus("", "Configura");
         return false;
       }
-      setSyncStatus("syncing", "Salvataggio su Drive...");
+      setSyncStatus("syncing", "Salvo...");
       try {
+        const sharesValue = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : 0;
         const payload = {
           key: gasApiKey,
           action: "saveAll",
@@ -1837,7 +2044,9 @@
           storicoPatrimonio,
           targets,
           marketQuotes: MARKET_QUOTES_BY_ISIN,
-          customEtfShares,
+          customEtfShares: sharesValue,
+          etfShares: sharesValue,
+          swdaShares: sharesValue,
           pensionData
         };
         const res = await fetch(gasWebAppUrl, {
@@ -1851,11 +2060,11 @@
           throw new Error(data && data.message ? data.message : "Errore salvataggio Drive");
         }
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-        setSyncStatus("ok", `Salvato su Drive (${nowTime})`);
+        setSyncStatus("ok", `OK ${nowTime}`);
         return true;
       } catch (err) {
         console.error("Errore pushToCloud:", err);
-        setSyncStatus("err", "Errore salvataggio Drive");
+        setSyncStatus("err", "Errore");
         return false;
       }
     }
@@ -1864,7 +2073,7 @@
       saveLocalCache();
       if (!gasWebAppUrl) return;
       clearTimeout(cloudSaveTimer);
-      setSyncStatus("syncing", "In coda per Drive...");
+      setSyncStatus("syncing", "Coda...");
       cloudSaveTimer = setTimeout(() => { pushToCloud(); }, 700);
     }
 
@@ -1910,6 +2119,45 @@
         ctx.restore();
       }
     };
+
+    function updatePieDotsUI() {
+      const activeMeta = PIE_VIEWS_ORDER.find(v => v.key === currentView) || PIE_VIEWS_ORDER[0];
+      const labelEl = document.getElementById("pieCurrentViewLabel");
+      if (labelEl) {
+        labelEl.textContent = activeMeta.label;
+      }
+      document.querySelectorAll("#pieDotsContainer .pie-dot-btn").forEach(btn => {
+        const isAct = btn.dataset.view === currentView;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-selected", String(isAct));
+      });
+    }
+
+    function cyclePieViewRight(animate = true) {
+      const idx = PIE_VIEWS_ORDER.findIndex(v => v.key === currentView);
+      const nextIdx = (idx + 1) % PIE_VIEWS_ORDER.length;
+      const nextView = PIE_VIEWS_ORDER[nextIdx].key;
+      activeFilter = null;
+
+      const stage = document.getElementById("pieSwipeStage");
+      if (animate && stage) {
+        stage.classList.add("slide-out-right");
+        setTimeout(() => {
+          currentView = nextView;
+          stage.classList.remove("slide-out-right");
+          stage.classList.add("slide-in-from-left");
+          refreshAll();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stage.classList.remove("slide-in-from-left");
+            });
+          });
+        }, 140);
+      } else {
+        currentView = nextView;
+        refreshAll();
+      }
+    }
 
     function renderPensionView(portfolioTotal) {
       const totalPen = computePensionTotal(pensionData);
@@ -2039,9 +2287,9 @@
       const isPrevidenza = currentView === "previdenza";
       document.getElementById("previdenzaViewSection").style.display = isPrevidenza ? "block" : "none";
       document.getElementById("portfolioMainContent").style.display = isPrevidenza ? "none" : "block";
-      document.querySelectorAll(".controls .btn").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
       const menuPrevBtn = document.getElementById("openPrevidenzaViewBtn");
       if (menuPrevBtn) menuPrevBtn.classList.toggle("active-view-item", isPrevidenza);
+      updatePieDotsUI();
     }
 
     function getRowDotColor(m) {
@@ -2100,7 +2348,7 @@
         <div>
           <div class="cost-stat-label">Imposta di Bollo Stimata</div>
           <div class="cost-stat-val">${fmtEur(totalBolli)} / anno</div>
-          <div class="cost-stat-note">Esente su c/c sotto € 5.000,00 di giacenza</div>
+          <div class="cost-stat-note">Esente su c/c sotto € 5.000,00 di giacenza (€ 34,20 oltre soglia)</div>
         </div>
         <div>
           <div class="cost-stat-label">Commissioni Gestione (TER)</div>
@@ -2174,8 +2422,8 @@
         : movimenti;
 
       document.getElementById("movementsTitle").textContent = activeFilter
-        ? `Dettaglio e Modifica Importi (${activeFilter})`
-        : "Dettaglio e Modifica Importi in Portafoglio";
+        ? `Dettaglio Portafoglio (${activeFilter})`
+        : "Dettaglio Portafoglio";
 
       const pill = document.getElementById("resetFilter");
       if (activeFilter) {
@@ -2502,13 +2750,11 @@
           });
         }
 
-        if (data.customEtfShares !== undefined) {
-          const parsedShares = parseItalianNumber(data.customEtfShares);
-          if (parsedShares > 0) {
-            customEtfShares = parsedShares;
-            const inp = document.getElementById("etfSharesInput");
-            if (inp) inp.value = fmtSharesIt(customEtfShares);
-          }
+        const cloudShares = extractCloudEtfShares(data);
+        if (cloudShares && cloudShares > 0) {
+          customEtfShares = cloudShares;
+          const inp = document.getElementById("etfSharesInput");
+          if (inp) inp.value = fmtSharesIt(customEtfShares);
         }
 
         saveLocalCache();
@@ -2968,6 +3214,72 @@
       }
     }
 
+    /* Swipe left-to-right on pie stage + dot clicks */
+    (function initPieSwipeAndDots() {
+      const stage = document.getElementById("pieSwipeStage");
+      if (!stage) return;
+
+      let pointerStartX = null;
+      let pointerStartY = null;
+      let isPointerDown = false;
+      let didSwipe = false;
+      const SWIPE_THRESHOLD = 45;
+
+      function handleSwipeStart(x, y) {
+        pointerStartX = x;
+        pointerStartY = y;
+        isPointerDown = true;
+        didSwipe = false;
+      }
+
+      function handleSwipeEnd(x, y) {
+        if (!isPointerDown || pointerStartX === null) return;
+        isPointerDown = false;
+        const dx = x - pointerStartX;
+        const dy = y - pointerStartY;
+        pointerStartX = null;
+        pointerStartY = null;
+
+        if (dx > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          didSwipe = true;
+          cyclePieViewRight(true);
+          setTimeout(() => { didSwipe = false; }, 120);
+        }
+      }
+
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 1) {
+          handleSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      stage.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches.length === 1) {
+          handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+      }, { passive: true });
+
+      stage.addEventListener("mousedown", (e) => {
+        if (e.button === 0) handleSwipeStart(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (isPointerDown) handleSwipeEnd(e.clientX, e.clientY);
+      });
+
+      document.querySelectorAll("#pieDotsContainer .pie-dot-btn").forEach(dotBtn => {
+        dotBtn.addEventListener("click", () => {
+          if (didSwipe) return;
+          const targetView = dotBtn.dataset.view;
+          if (targetView && targetView !== currentView) {
+            currentView = targetView;
+            activeFilter = null;
+            refreshAll();
+          }
+        });
+      });
+    })();
+
     const hamburgerBtn = document.getElementById("hamburgerToggleBtn");
     const hamburgerDropdown = document.getElementById("hamburgerDropdown");
 
@@ -3012,38 +3324,95 @@
     document.getElementById("savePensionBtn").addEventListener("click", commitPensionDateField);
     document.getElementById("penDataPosizione").addEventListener("change", commitPensionDateField);
 
+    function openBrokerAppDeepLink(appKey, storeFallbackUrl) {
+      const appConfigs = {
+        bnl: {
+          androidPkg: "it.bnl.mobile",
+          schemes: ["bnl://", "bnlmobile://"],
+          iosStore: "https://apps.apple.com/it/search?term=BNL"
+        },
+        scalable: {
+          androidPkg: "com.scalable.capital.client",
+          schemes: ["scalablecapital://", "scalable://"],
+          iosStore: "https://apps.apple.com/it/search?term=Scalable+Capital"
+        },
+        bbva: {
+          androidPkg: "com.bbva.bbvacontigo",
+          schemes: ["bbva://", "bbvaitalia://"],
+          iosStore: "https://apps.apple.com/it/search?term=BBVA"
+        }
+      };
+
+      const cfg = appConfigs[appKey];
+      if (!cfg) return;
+
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const fallbackEncoded = encodeURIComponent(storeFallbackUrl);
+        window.location.href = `intent://#Intent;package=${cfg.androidPkg};S.browser_fallback_url=${fallbackEncoded};end`;
+        return;
+      }
+
+      if (isIOS) {
+        let appOpened = false;
+        const onVisibilityChange = () => {
+          if (document.hidden) appOpened = true;
+        };
+        document.addEventListener("visibilitychange", onVisibilityChange, { once: true });
+
+        window.location.href = cfg.schemes[0];
+        setTimeout(() => {
+          document.removeEventListener("visibilitychange", onVisibilityChange);
+          if (!appOpened && !document.hidden) {
+            window.location.href = cfg.iosStore || storeFallbackUrl;
+          }
+        }, 1200);
+        return;
+      }
+
+      let appOpened = false;
+      const onBlurOrHide = () => { appOpened = true; };
+      window.addEventListener("blur", onBlurOrHide, { once: true });
+      document.addEventListener("visibilitychange", onBlurOrHide, { once: true });
+
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = cfg.schemes[0];
+      document.body.appendChild(iframe);
+
+      setTimeout(() => {
+        iframe.remove();
+        window.removeEventListener("blur", onBlurOrHide);
+        document.removeEventListener("visibilitychange", onBlurOrHide);
+        if (!appOpened && !document.hidden) {
+          window.open(storeFallbackUrl, "_blank", "noopener,noreferrer");
+        }
+      }, 900);
+    }
+
     document.querySelectorAll(".app-deep-link").forEach(link => {
       link.addEventListener("click", (e) => {
+        e.preventDefault();
         const appKey = link.dataset.app;
-        const isAndroid = /Android/i.test(navigator.userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (isAndroid) {
-          const intents = {
-            bnl: "intent://#Intent;package=it.bnl.mobile;S.browser_fallback_url=https%3A%2F%2Fwww.bnl.it;end",
-            scalable: "intent://#Intent;package=com.scalable.capital.client;S.browser_fallback_url=https%3A%2F%2Fde.scalable.capital%2Fcockpit;end",
-            bbva: "intent://#Intent;package=com.bbva.bbvacontigo;S.browser_fallback_url=https%3A%2F%2Fwww.bbva.it;end"
-          };
-          if (intents[appKey]) { e.preventDefault(); window.location.href = intents[appKey]; }
-        } else if (isIOS) {
-          const customSchemes = { bnl: "bnl://", scalable: "scalablecapital://", bbva: "bbva://" };
-          const fallbackUrl = link.getAttribute("href");
-          if (customSchemes[appKey]) {
-            e.preventDefault();
-            const start = Date.now();
-            window.location.href = customSchemes[appKey];
-            setTimeout(() => { if (Date.now() - start < 1800 && fallbackUrl) window.open(fallbackUrl, "_blank", "noopener,noreferrer"); }, 900);
-          }
-        } else {
-          link.setAttribute("target", "_blank");
-          link.setAttribute("rel", "noopener noreferrer");
-        }
+        const storeFallbackUrl = link.getAttribute("href");
         closeHamburgerMenu();
+        openBrokerAppDeepLink(appKey, storeFallbackUrl);
       });
     });
 
-    document.getElementById("privacyToggleBtn").addEventListener("click", () => {
+    function togglePrivacyMode() {
       isPrivacyMode = !isPrivacyMode;
       refreshAll();
+    }
+
+    document.getElementById("privacyToggleBtn").addEventListener("click", togglePrivacyMode);
+    document.getElementById("privacyToggleBtn").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        togglePrivacyMode();
+      }
     });
 
     document.getElementById("darkModeToggleBtn").addEventListener("click", () => {
@@ -3115,14 +3484,6 @@
       updateMicroDropdown("Azionariato");
       showToast("addToast");
       refreshAll();
-    });
-
-    document.querySelectorAll(".controls .btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentView = btn.dataset.view;
-        activeFilter = null;
-        refreshAll();
-      });
     });
 
     document.getElementById("resetFilter").addEventListener("click", () => {
@@ -3254,11 +3615,12 @@
     });
 
     function openGasModal() {
+      closeHamburgerMenu();
       document.getElementById("gasUrlInput").value = gasWebAppUrl || "";
       document.getElementById("gasKeyInput").value = gasApiKey || DEFAULT_GAS_API_KEY;
       gasModal.classList.add("open");
     }
-    document.getElementById("cloudSyncBadge").addEventListener("click", openGasModal);
+    document.getElementById("openGasModalMenuBtn").addEventListener("click", openGasModal);
     document.getElementById("closeGasModalBtn").addEventListener("click", () => gasModal.classList.remove("open"));
     gasModal.addEventListener("click", (e) => { if (e.target === gasModal) gasModal.classList.remove("open"); });
 
@@ -3278,6 +3640,7 @@
       await pushToCloud();
     });
     document.getElementById("syncNowBtn").addEventListener("click", () => {
+      closeHamburgerMenu();
       if (!gasWebAppUrl) openGasModal();
       else fetchFromCloud();
     });
@@ -3293,7 +3656,7 @@
       });
     }
     if (gasWebAppUrl) fetchFromCloud();
-    else setSyncStatus("", "Configura Drive");
+    else setSyncStatus("", "Configura");
   </script>
 </body>
 </html>
