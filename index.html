@@ -57,10 +57,7 @@
       line-height: 1.5;
       padding: 24px;
     }
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1220px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -70,17 +67,8 @@
       margin-bottom: 24px;
       position: relative;
     }
-    .header-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .header-top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand-title { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 44px;
       height: 44px;
@@ -92,29 +80,10 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-    .brand-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .brand-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    header h1 { font-size: 1.75rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.15; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -137,10 +106,7 @@
       transition: all 0.18s ease;
     }
     .btn:hover { color: var(--text); background: var(--surface-alt); }
-    .btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
+    .btn.active { background: var(--primary); color: #ffffff; }
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
@@ -180,12 +146,7 @@
     }
     .btn-danger:hover { background: var(--danger-hover); }
 
-    /* Hamburger Menu in alto a destra */
-    .hamburger-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
+    .hamburger-wrapper { position: relative; display: inline-flex; align-items: center; }
     .hamburger-btn {
       display: inline-flex;
       align-items: center;
@@ -199,8 +160,7 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .hamburger-btn:hover,
-    .hamburger-btn.open {
+    .hamburger-btn:hover, .hamburger-btn.open {
       background: var(--surface-alt);
       border-color: var(--primary);
       color: var(--primary);
@@ -221,9 +181,7 @@
       gap: 4px;
       animation: fadeIn 0.14s ease-out;
     }
-    .hamburger-dropdown.open {
-      display: flex;
-    }
+    .hamburger-dropdown.open { display: flex; }
     .menu-section-label {
       font-size: 0.7rem;
       font-weight: 700;
@@ -232,11 +190,7 @@
       color: var(--muted);
       padding: 6px 10px 3px;
     }
-    .menu-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 4px 6px;
-    }
+    .menu-divider { height: 1px; background: var(--border); margin: 4px 6px; }
     .menu-item {
       display: flex;
       align-items: center;
@@ -255,20 +209,9 @@
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
-    .menu-item:hover,
-    .menu-item.active-view-item {
-      background: var(--surface-alt);
-      color: var(--primary);
-    }
-    .menu-item.danger:hover {
-      background: var(--danger-hover);
-      color: var(--red);
-    }
-    .menu-item-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-    }
+    .menu-item:hover, .menu-item.active-view-item { background: var(--surface-alt); color: var(--primary); }
+    .menu-item.danger:hover { background: var(--danger-hover); color: var(--red); }
+    .menu-item-left { display: inline-flex; align-items: center; gap: 9px; }
     .menu-badge {
       font-size: 0.7rem;
       font-weight: 700;
@@ -279,7 +222,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Segmented switch per il grafico */
     .segmented-switch {
       display: inline-flex;
       background: var(--surface-alt);
@@ -298,21 +240,14 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .segmented-switch button:hover {
-      color: var(--text);
-    }
+    .segmented-switch button:hover { color: var(--text); }
     .segmented-switch button.active {
       background: var(--card);
       color: var(--primary);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
-    /* Bottone Info circolare accanto al titolo */
-    .title-with-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .title-with-info { display: flex; align-items: center; gap: 8px; }
     .info-btn {
       display: inline-flex;
       align-items: center;
@@ -331,12 +266,7 @@
       transition: all 0.18s ease;
       flex-shrink: 0;
     }
-    .info-btn:hover {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-      transform: scale(1.06);
-    }
+    .info-btn:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); transform: scale(1.06); }
 
     .main-grid {
       display: grid;
@@ -344,9 +274,7 @@
       gap: 24px;
       margin-bottom: 24px;
     }
-    @media (max-width: 960px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -364,26 +292,10 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-    .chart-wrap {
-      position: relative;
-      height: 380px;
-      width: 100%;
-    }
-    .history-chart-wrap {
-      position: relative;
-      height: 340px;
-      width: 100%;
-    }
-    .series-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .card-title { font-size: 1.1rem; font-weight: 700; }
+    .chart-wrap { position: relative; height: 380px; width: 100%; }
+    .history-chart-wrap { position: relative; height: 340px; width: 100%; }
+    .series-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .series-chip {
       display: inline-flex;
       align-items: center;
@@ -398,24 +310,10 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .series-chip.inactive {
-      opacity: 0.45;
-      text-decoration: line-through;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 10px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
+    .series-chip.inactive { opacity: 0.45; text-decoration: line-through; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th {
       font-weight: 600;
       color: var(--muted);
@@ -428,18 +326,8 @@
     tr:last-child td { border-bottom: none; }
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 8px;
-      flex-shrink: 0;
-    }
-    .strumento-cell {
-      display: flex;
-      align-items: center;
-    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+    .strumento-cell { display: flex; align-items: center; }
     .filter-pill {
       font-size: 0.8rem;
       background: var(--pill-bg);
@@ -452,53 +340,14 @@
     }
     .filter-pill.visible { display: inline-block; }
 
-    /* Pension view styles */
-    .pension-header-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
-      line-height: 1.25;
-    }
-    .pension-header-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 3px;
-      font-weight: 500;
-    }
-    .pension-body-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      .pension-body-grid { grid-template-columns: 1fr; }
-    }
-    .pension-plain-total-block {
-      padding: 12px 0 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .pension-plain-total-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .pension-plain-total-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      margin-top: 2px;
-    }
-    .pension-breakdown-table td {
-      padding: 8px 6px;
-      font-size: 0.92rem;
-    }
+    .pension-header-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1.25; }
+    .pension-header-sub { font-size: 0.88rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .pension-body-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 960px) { .pension-body-grid { grid-template-columns: 1fr; } }
+    .pension-plain-total-block { padding: 12px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .pension-plain-total-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .pension-plain-total-value { font-size: 1.75rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .pension-breakdown-table td { padding: 8px 6px; font-size: 0.92rem; }
     .pension-breakdown-input {
       width: 126px;
       text-align: right;
@@ -509,26 +358,10 @@
       background: var(--surface-alt);
       font-variant-numeric: tabular-nums;
     }
-    .pension-chart-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .pension-chart-heading {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .pension-chart-wrap {
-      position: relative;
-      height: 360px;
-      width: 100%;
-    }
-    .pension-footnote {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
+    .pension-chart-box { display: flex; flex-direction: column; gap: 8px; }
+    .pension-chart-heading { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .pension-chart-wrap { position: relative; height: 360px; width: 100%; }
+    .pension-footnote { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
     .pension-meta-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -538,25 +371,9 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Form & Inline Inputs */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .form-group label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: end; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
     input[type="text"], input[type="number"], input[type="date"], input[type="password"], select {
       width: 100%;
       padding: 8px 10px;
@@ -567,17 +384,8 @@
       background: var(--card);
       transition: border-color 0.15s ease;
     }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .inline-amount-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .inline-amount-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
     .inline-amount {
       width: 132px;
       text-align: right;
@@ -588,10 +396,7 @@
       background: var(--surface-alt);
       font-variant-numeric: tabular-nums;
     }
-    .inline-amount:focus {
-      background: var(--card);
-      border-color: var(--primary);
-    }
+    .inline-amount:focus { background: var(--card); border-color: var(--primary); }
     .inline-target {
       width: 72px;
       text-align: right;
@@ -612,10 +417,7 @@
       font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
-    .inline-quote:focus {
-      background: var(--card);
-      border-color: var(--primary);
-    }
+    .inline-quote:focus { background: var(--card); border-color: var(--primary); }
     .inline-broker-select {
       padding: 5px 7px;
       border: 1px solid var(--input-border);
@@ -626,13 +428,7 @@
       color: var(--text);
       min-width: 120px;
     }
-    .status-toast {
-      font-size: 0.82rem;
-      color: var(--green);
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
+    .status-toast { font-size: 0.82rem; color: var(--green); font-weight: 600; opacity: 0; transition: opacity 0.25s ease; }
     .status-toast.show { opacity: 1; }
     .sync-badge {
       display: inline-flex;
@@ -651,50 +447,15 @@
     .sync-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
     .sync-badge.syncing { background: var(--pill-bg); color: var(--primary); border-color: #bfdbfe; }
     .sync-badge.err { background: var(--danger-hover); color: var(--red); border-color: #fecaca; }
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    /* Broker progress bar */
-    .broker-bar-bg {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-alt);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .broker-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-    .fitd-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .fitd-ok {
-      background: #dcfce7;
-      color: #15803d;
-    }
-    .fitd-warn {
-      background: #fef3c7;
-      color: #b45309;
-    }
-    .fitd-na {
-      background: var(--surface-alt);
-      color: #475569;
-    }
+    .broker-bar-bg { width: 100%; height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .broker-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .fitd-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .fitd-ok { background: #dcfce7; color: #15803d; }
+    .fitd-warn { background: #fef3c7; color: #b45309; }
+    .fitd-na { background: var(--surface-alt); color: #475569; }
 
-    /* Modal / Sovraimpressione Riepilogo Costi */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -707,13 +468,8 @@
       z-index: 1000;
       animation: fadeIn 0.16s ease-out;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    .modal-backdrop.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .modal-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -734,16 +490,8 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .modal-header h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .modal-header p {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .modal-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .modal-header p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
     .modal-close {
       background: var(--surface-alt);
       border: none;
@@ -755,10 +503,7 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .modal-close:hover {
-      background: #e2e8f0;
-      color: var(--text);
-    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
     .cost-summary-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -769,246 +514,64 @@
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    .cost-stat-label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .cost-stat-val {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 2px;
-    }
-    .cost-stat-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .cost-stat-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+    .cost-stat-val { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .cost-stat-note { font-size: 0.78rem; color: var(--muted); }
 
-    /* === UNIFORMITÀ LARGHEZZA BLOCCHI (DESKTOP & MOBILE) === */
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    .container,
-    header,
-    .header-actions,
-    .main-grid,
-    #perfWidgetsSection,
-    .card,
-    .table-wrap {
-      min-width: 0;
-    }
-    .main-grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    }
-    #perfWidgetsSection {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .card {
-      width: 100%;
-    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .container, header, .header-actions, .main-grid, #perfWidgetsSection, .card, .table-wrap { min-width: 0; }
+    .main-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    #perfWidgetsSection { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .card { width: 100%; }
 
     @media (max-width: 960px) {
-      .main-grid,
-      #perfWidgetsSection {
-        grid-template-columns: minmax(0, 1fr) !important;
-      }
+      .main-grid, #perfWidgetsSection { grid-template-columns: minmax(0, 1fr) !important; }
     }
 
     @media (max-width: 768px) {
-      body {
-        padding: 12px;
-      }
-      .container {
-        width: 100%;
-        max-width: 100%;
-      }
-      header {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-      .header-top-row {
-        width: 100%;
-      }
-      header h1 {
-        font-size: 1.5rem;
-      }
-      header p {
-        font-size: 0.9rem;
-      }
-      .header-actions {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .controls {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-        padding: 5px;
-        gap: 5px;
-      }
-      .controls .btn {
-        width: 100%;
-        text-align: center;
-        padding: 9px 6px;
-        font-size: 0.8rem;
-      }
-      .header-actions > .btn-outline {
-        width: 100%;
-        text-align: center;
-        padding: 10px 12px;
-        justify-content: center;
-      }
-      .hamburger-wrapper {
-        width: 100%;
-        justify-content: flex-end;
-      }
-      .hamburger-btn {
-        width: 100%;
-        height: 38px;
-      }
-      .hamburger-dropdown {
-        width: 100%;
-        right: 0;
-        left: 0;
-      }
-      .main-grid,
-      #perfWidgetsSection {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) !important;
-        width: 100%;
-        gap: 14px;
-        margin-bottom: 14px;
-      }
-      .card {
-        width: 100%;
-        max-width: 100%;
-        padding: 15px 14px;
-        border-radius: 14px;
-        margin-bottom: 14px;
-      }
-      .main-grid .card,
-      #perfWidgetsSection .card {
-        margin-bottom: 0;
-      }
-      .card-header {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .card-title {
-        font-size: 1.02rem;
-      }
-      .chart-wrap {
-        width: 100%;
-        height: 290px;
-      }
-      .history-chart-wrap {
-        height: 280px;
-      }
-      .pension-chart-wrap {
-        height: 300px;
-      }
-      .segmented-switch {
-        width: 100%;
-        display: flex;
-      }
-      .segmented-switch button {
-        flex: 1;
-        text-align: center;
-        padding: 7px 8px;
-        font-size: 0.78rem;
-      }
-      .table-wrap {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-      table {
-        font-size: 0.82rem;
-      }
-      th, td {
-        padding: 8px 6px;
-      }
-      .inline-amount,
-      .pension-breakdown-input {
-        width: 104px;
-        font-size: 16px;
-        padding: 5px 6px;
-      }
-      .inline-target {
-        width: 60px;
-        font-size: 16px;
-        padding: 4px 5px;
-      }
-      .inline-quote {
-        width: 76px;
-        font-size: 16px;
-        padding: 4px 5px;
-      }
-      .inline-broker-select {
-        font-size: 16px;
-        padding: 5px 6px;
-      }
-      .form-grid {
-        grid-template-columns: minmax(0, 1fr);
-        width: 100%;
-        gap: 10px;
-      }
-      .form-grid .form-group {
-        width: 100%;
-      }
-      .form-grid .form-group[style*="span 2"] {
-        grid-column: span 1 !important;
-      }
-      input[type="text"], input[type="number"], input[type="date"], input[type="password"], select {
-        width: 100%;
-        font-size: 16px;
-        padding: 10px 10px;
-      }
-      .btn-primary {
-        width: 100%;
-        padding: 11px 16px;
-        font-size: 0.95rem;
-      }
-      .modal-box {
-        width: 100%;
-        padding: 16px;
-        border-radius: 14px;
-        max-height: 88vh;
-      }
-      .cost-summary-strip {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-      }
+      body { padding: 12px; }
+      .container { width: 100%; max-width: 100%; }
+      header { width: 100%; flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+      .header-top-row { width: 100%; }
+      header h1 { font-size: 1.5rem; }
+      header p { font-size: 0.9rem; }
+      .header-actions { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+      .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; padding: 5px; gap: 5px; }
+      .controls .btn { width: 100%; text-align: center; padding: 9px 6px; font-size: 0.8rem; }
+      .header-actions > .btn-outline { width: 100%; text-align: center; padding: 10px 12px; justify-content: center; }
+      .hamburger-wrapper { width: 100%; justify-content: flex-end; }
+      .hamburger-btn { width: 100%; height: 38px; }
+      .hamburger-dropdown { width: 100%; right: 0; left: 0; }
+      .main-grid, #perfWidgetsSection { display: grid; grid-template-columns: minmax(0, 1fr) !important; width: 100%; gap: 14px; margin-bottom: 14px; }
+      .card { width: 100%; max-width: 100%; padding: 15px 14px; border-radius: 14px; margin-bottom: 14px; }
+      .main-grid .card, #perfWidgetsSection .card { margin-bottom: 0; }
+      .card-header { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+      .card-title { font-size: 1.02rem; }
+      .chart-wrap { width: 100%; height: 290px; }
+      .history-chart-wrap { height: 280px; }
+      .pension-chart-wrap { height: 300px; }
+      .segmented-switch { width: 100%; display: flex; }
+      .segmented-switch button { flex: 1; text-align: center; padding: 7px 8px; font-size: 0.78rem; }
+      .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { font-size: 0.82rem; }
+      th, td { padding: 8px 6px; }
+      .inline-amount, .pension-breakdown-input { width: 104px; font-size: 16px; padding: 5px 6px; }
+      .inline-target { width: 60px; font-size: 16px; padding: 4px 5px; }
+      .inline-quote { width: 76px; font-size: 16px; padding: 4px 5px; }
+      .inline-broker-select { font-size: 16px; padding: 5px 6px; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); width: 100%; gap: 10px; }
+      .form-grid .form-group { width: 100%; }
+      .form-grid .form-group[style*="span 2"] { grid-column: span 1 !important; }
+      input[type="text"], input[type="number"], input[type="date"], input[type="password"], select { width: 100%; font-size: 16px; padding: 10px 10px; }
+      .btn-primary { width: 100%; padding: 11px 16px; font-size: 0.95rem; }
+      .modal-box { width: 100%; padding: 16px; border-radius: 14px; max-height: 88vh; }
+      .cost-summary-strip { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
 
-    @media (max-width: 520px) {
-      .controls {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+    @media (max-width: 520px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 390px) { .controls { grid-template-columns: minmax(0, 1fr); } }
 
-    @media (max-width: 390px) {
-      .controls {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .btn-outline.privacy-active {
-      background: var(--pill-bg);
-      color: var(--primary);
-      border-color: var(--pill-border);
-    }
+    .btn-outline.privacy-active { background: var(--pill-bg); color: var(--primary); border-color: var(--pill-border); }
     .privacy-mask {
       display: inline-block;
       letter-spacing: 0.08em;
@@ -1058,7 +621,6 @@
         </span>
         <button class="btn-outline" id="syncNowBtn" title="Ricarica i dati dal foglio Google Drive">↻ Sincronizza</button>
 
-        <!-- Hamburger Menu in alto a destra -->
         <div class="hamburger-wrapper" id="hamburgerWrapper">
           <button type="button" class="hamburger-btn" id="hamburgerToggleBtn" aria-label="Menu principale" aria-expanded="false" title="Menu opzioni e app">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1137,7 +699,6 @@
       </div>
     </header>
 
-    <!-- VISTA DEDICATA: POSIZIONE PREVIDENZIALE -->
     <section id="previdenzaViewSection" style="display:none;">
       <div class="card">
         <div class="card-header">
@@ -1201,7 +762,6 @@
       </div>
     </section>
 
-    <!-- VISTA PRINCIPALE: PORTAFOGLIO 2CONTI -->
     <div id="portfolioMainContent">
       <section class="main-grid">
         <div class="card">
@@ -1243,7 +803,6 @@
         </div>
       </section>
 
-      <!-- Tabella Modificabile Dettaglio Strumenti -->
       <section class="card">
         <div class="card-header">
           <div>
@@ -1279,7 +838,6 @@
         </div>
       </section>
 
-      <!-- Widget Dedicati: Performance ETF e Performance Obbligazioni -->
       <section class="main-grid" id="perfWidgetsSection">
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
@@ -1375,7 +933,6 @@
         </div>
       </section>
 
-      <!-- 3. Widget Dedicato: Ripartizione e Tutela per Broker / Banca -->
       <section class="card" id="brokerWidgetSection">
         <div class="card-header">
           <div>
@@ -1420,7 +977,6 @@
         </div>
       </section>
 
-      <!-- 4. Widget Storico: Andamento Patrimonio (Valore Investito, senza Valore di Mercato) -->
       <section class="card" id="historyTrendSection">
         <div class="card-header">
           <div>
@@ -1446,7 +1002,6 @@
         </div>
       </section>
 
-      <!-- Sezione Aggiunta Nuova Voce in fondo -->
       <section class="card">
         <div class="card-header">
           <div class="card-title">+ Aggiungi Nuova Voce al Portafoglio</div>
@@ -1510,7 +1065,6 @@
     </div>
   </div>
 
-  <!-- Modal Configurazione Connessione Google Apps Script -->
   <div class="modal-backdrop" id="gasConfigModal" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle">
     <div class="modal-box" style="max-width: 560px;">
       <div class="modal-header">
@@ -1541,7 +1095,6 @@
     </div>
   </div>
 
-  <!-- Modal Sovraimpressione: Riepilogo Costi Micro Asset-Class -->
   <div class="modal-backdrop" id="costModal" role="dialog" aria-modal="true" aria-labelledby="costModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1611,92 +1164,18 @@
     ];
 
     const MICRO_OPTIONS_BY_MACRO = {
-      "Azionariato": [
-        "ETF",
-        "Azione singola",
-        "Fondo comune azionario",
-        "ETC / Materia prima"
-      ],
-      "Obbligazionario": [
-        "BTP",
-        "BOT",
-        "Titolo di Stato estero",
-        "ETF Obbligazionario",
-        "Obbligazione Corporate"
-      ],
-      "Liquidità Remunerata": [
-        "Conto deposito vincolato",
-        "Conto deposito non vincolato",
-        "ETF Monetario"
-      ],
-      "Liquidità Libera": [
-        "Conto corrente",
-        "Contante / Carta prepagata"
-      ]
+      "Azionariato": ["ETF", "Azione singola", "Fondo comune azionario", "ETC / Materia prima"],
+      "Obbligazionario": ["BTP", "BOT", "Titolo di Stato estero", "ETF Obbligazionario", "Obbligazione Corporate"],
+      "Liquidità Remunerata": ["Conto deposito vincolato", "Conto deposito non vincolato", "ETF Monetario"],
+      "Liquidità Libera": ["Conto corrente", "Contante / Carta prepagata"]
     };
 
     const COSTI_MICRO_ASSET = [
-      {
-        micro: "ETF",
-        ritenuta: "26,00%",
-        bolloPct: 0.20,
-        bolloText: "0,20%",
-        gestionePct: 0.20,
-        gestioneText: "0,20%",
-        ingresso: "0,00%",
-        uscita: "0,00%",
-        tenuta: 0.00,
-        tenutaText: "€ 0,00"
-      },
-      {
-        micro: "BTP",
-        ritenuta: "12,50%",
-        bolloPct: 0.20,
-        bolloText: "0,20%",
-        gestionePct: 0.00,
-        gestioneText: "0,00%",
-        ingresso: "0,00%",
-        uscita: "0,00%",
-        tenuta: 0.00,
-        tenutaText: "€ 0,00"
-      },
-      {
-        micro: "Conto deposito vincolato",
-        ritenuta: "26,00%",
-        bolloPct: 0.20,
-        bolloText: "0,20%",
-        gestionePct: 0.00,
-        gestioneText: "0,00%",
-        ingresso: "0,00%",
-        uscita: "0,00%",
-        tenuta: 0.00,
-        tenutaText: "€ 0,00"
-      },
-      {
-        micro: "Conto deposito non vincolato",
-        ritenuta: "26,00%",
-        bolloPct: 0.20,
-        bolloText: "0,20%",
-        gestionePct: 0.00,
-        gestioneText: "0,00%",
-        ingresso: "0,00%",
-        uscita: "0,00%",
-        tenuta: 0.00,
-        tenutaText: "€ 0,00"
-      },
-      {
-        micro: "Conto corrente",
-        ritenuta: "0,00%",
-        bolloPct: 0,
-        bolloFisso: 34.50,
-        bolloText: "€ 34,50",
-        gestionePct: 0.00,
-        gestioneText: "0,00%",
-        ingresso: "0,00%",
-        uscita: "0,00%",
-        tenuta: 0.00,
-        tenutaText: "€ 0,00"
-      }
+      { micro: "ETF", ritenuta: "26,00%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.20, gestioneText: "0,20%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
+      { micro: "BTP", ritenuta: "12,50%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
+      { micro: "Conto deposito vincolato", ritenuta: "26,00%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
+      { micro: "Conto deposito non vincolato", ritenuta: "26,00%", bolloPct: 0.20, bolloText: "0,20%", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" },
+      { micro: "Conto corrente", ritenuta: "0,00%", bolloPct: 0, bolloFisso: 34.50, bolloText: "€ 34,50", gestionePct: 0.00, gestioneText: "0,00%", ingresso: "0,00%", uscita: "0,00%", tenuta: 0.00, tenutaText: "€ 0,00" }
     ];
 
     const ASSET_COLORS = {
@@ -1899,9 +1378,7 @@
         cleaned = cleaned.replace(/\./g, "").replace(",", ".");
       } else {
         const dots = (cleaned.match(/\./g) || []).length;
-        if (dots > 1) {
-          cleaned = cleaned.replace(/\./g, "");
-        }
+        if (dots > 1) cleaned = cleaned.replace(/\./g, "");
       }
       const num = parseFloat(cleaned);
       return isNaN(num) ? 0 : num;
@@ -1909,6 +1386,44 @@
 
     function parseItalianNumber(str) {
       return Math.max(0, parseSignedItalianNumber(str));
+    }
+
+    function normalizeQuotesMap(rawQuotes, fallbackDate) {
+      const normalized = {};
+      if (!rawQuotes || typeof rawQuotes !== "object") return normalized;
+      const todayStr = fallbackDate || new Date().toLocaleDateString("it-IT");
+
+      Object.entries(rawQuotes).forEach(([isin, entry]) => {
+        const cleanIsin = String(isin || "").trim().toUpperCase();
+        if (!cleanIsin) return;
+
+        if (typeof entry === "number" || typeof entry === "string") {
+          const p = parseItalianNumber(entry);
+          if (p > 0) {
+            const existing = MARKET_QUOTES_BY_ISIN[cleanIsin] || {};
+            normalized[cleanIsin] = {
+              ...existing,
+              price: p,
+              date: existing.date || todayStr
+            };
+          }
+          return;
+        }
+
+        if (entry && typeof entry === "object") {
+          const rawPrice = entry.price ?? entry.prezzo ?? entry.quotazione ?? entry.last ?? entry.value;
+          const parsedPrice = parseItalianNumber(rawPrice);
+          const existing = MARKET_QUOTES_BY_ISIN[cleanIsin] || {};
+          normalized[cleanIsin] = {
+            ...existing,
+            ...entry,
+            price: parsedPrice > 0 ? parsedPrice : (Number(existing.price) || 0),
+            date: entry.date || entry.data || existing.date || todayStr
+          };
+        }
+      });
+
+      return normalized;
     }
 
     function parseFlexibleDate(dateStr) {
@@ -1943,14 +1458,8 @@
         };
         let totalInvested = parseSignedItalianNumber(item.totale ?? item.patrimonio ?? item.importo ?? 0);
         const sumMacro = MACRO_ORDER.reduce((s, k) => s + byMacro[k], 0);
-        if (totalInvested === 0 && sumMacro !== 0) {
-          totalInvested = sumMacro;
-        }
-        rows.push({
-          date: dt,
-          totale: totalInvested,
-          macros: byMacro
-        });
+        if (totalInvested === 0 && sumMacro !== 0) totalInvested = sumMacro;
+        rows.push({ date: dt, totale: totalInvested, macros: byMacro });
       });
       rows.sort((a, b) => a.date.getTime() - b.date.getTime());
       return rows;
@@ -1964,11 +1473,8 @@
         "Liquidità Libera": 0
       };
       movimenti.forEach(m => {
-        if (currentTotals[m.macro] !== undefined) {
-          currentTotals[m.macro] += Number(m.importo) || 0;
-        }
+        if (currentTotals[m.macro] !== undefined) currentTotals[m.macro] += Number(m.importo) || 0;
       });
-
       const steps = [
         { labelDate: new Date(2025, 11, 15), factor: 0.72 },
         { labelDate: new Date(2026, 1, 15), factor: 0.78 },
@@ -1978,7 +1484,6 @@
         { labelDate: new Date(2026, 9, 15), factor: 0.97 },
         { labelDate: new Date(2026, 10, 27), factor: 1.00 }
       ];
-
       return steps.map(st => {
         const macros = {};
         let tot = 0;
@@ -1987,11 +1492,7 @@
           macros[k] = val;
           tot += val;
         });
-        return {
-          date: st.labelDate,
-          totale: Number(tot.toFixed(2)),
-          macros
-        };
+        return { date: st.labelDate, totale: Number(tot.toFixed(2)), macros };
       });
     }
 
@@ -2010,26 +1511,19 @@
     function buildAggregatedHistorySeries(granularity) {
       let sourceRows = normalizeHistoricalRows(storicoPatrimonio);
       let isDemoSeries = false;
-
       if (sourceRows.length === 0) {
         sourceRows = buildFallbackHistoryFromCurrentPortfolio();
         isDemoSeries = true;
       }
-
       if (granularity === "ytd") {
         const currentYear = new Date().getFullYear();
         const ytdRows = sourceRows.filter(r => r.date.getFullYear() === currentYear);
-        if (ytdRows.length > 0) {
-          sourceRows = ytdRows;
-        }
+        if (ytdRows.length > 0) sourceRows = ytdRows;
       }
-
       const buckets = new Map();
-
       sourceRows.forEach(row => {
         let bucketKey = "";
         let bucketLabel = "";
-
         if (granularity === "weekly") {
           const w = getWeekKey(row.date);
           bucketKey = w.key;
@@ -2039,22 +1533,14 @@
           bucketKey = `${y}`;
           bucketLabel = `${y}`;
         } else {
-          // monthly and ytd (grouped by month within YTD)
           const y = row.date.getFullYear();
           const m = row.date.getMonth();
           bucketKey = `${y}-${String(m + 1).padStart(2, "0")}`;
           const mShort = row.date.toLocaleDateString("it-IT", { month: "short" }).replace(".", "");
           bucketLabel = `${mShort.charAt(0).toUpperCase() + mShort.slice(1)} '${String(y).slice(-2)}`;
         }
-
-        // In uno storico patrimoniale prendiamo l'ultima rilevazione del periodo (valore investito)
-        buckets.set(bucketKey, {
-          label: bucketLabel,
-          totale: row.totale,
-          macros: { ...row.macros }
-        });
+        buckets.set(bucketKey, { label: bucketLabel, totale: row.totale, macros: { ...row.macros } });
       });
-
       const points = Array.from(buckets.values());
       return {
         labels: points.map(p => p.label),
@@ -2070,12 +1556,10 @@
     function renderHistorySeriesToggles() {
       const container = document.getElementById("historySeriesToggles");
       if (!container) return;
-
       const items = [
         { key: "Totale", label: "Totale", color: isDarkMode ? "#f8fafc" : "#0f172a" },
         ...MACRO_ORDER.map(k => ({ key: k, label: k, color: ASSET_COLORS[k] || "#64748b" }))
       ];
-
       container.innerHTML = items.map(it => {
         const isActive = visibleHistorySeries[it.key] !== false;
         return `
@@ -2085,7 +1569,6 @@
           </button>
         `;
       }).join("");
-
       container.querySelectorAll(".series-chip").forEach(btn => {
         btn.addEventListener("click", () => {
           const key = btn.dataset.seriesKey;
@@ -2099,31 +1582,18 @@
       const infoEl = document.getElementById("historySourceInfo");
       const canvas = document.getElementById("historyTrendChart");
       if (!canvas || typeof Chart === "undefined") return;
-
       renderHistorySeriesToggles();
       const seriesData = buildAggregatedHistorySeries(historyGranularity);
-
-      const granLabels = {
-        weekly: "Settimanale",
-        monthly: "Mensile",
-        annual: "Annuale",
-        ytd: "YTD"
-      };
-
+      const granLabels = { weekly: "Settimanale", monthly: "Mensile", annual: "Annuale", ytd: "YTD" };
       if (infoEl) {
         const demoNote = seriesData.isDemoSeries
           ? " • Anteprima da movimenti attuali (in attesa di righe nel foglio storico su Drive)"
           : " • Dati da foglio storico 2Conti su Drive";
         infoEl.textContent = `Vista ${granLabels[historyGranularity] || "Mensile"} • Valore investito (escluso valore di mercato)${demoNote}`;
       }
-
-      if (historyChartInstance) {
-        historyChartInstance.destroy();
-      }
-
+      if (historyChartInstance) historyChartInstance.destroy();
       const theme = getThemeColors();
       const datasets = [];
-
       if (visibleHistorySeries["Totale"] !== false) {
         datasets.push({
           label: "Totale",
@@ -2137,7 +1607,6 @@
           fill: false
         });
       }
-
       MACRO_ORDER.forEach(macro => {
         if (visibleHistorySeries[macro] !== false) {
           const color = ASSET_COLORS[macro] || "#64748b";
@@ -2155,28 +1624,15 @@
           });
         }
       });
-
       historyChartInstance = new Chart(canvas.getContext("2d"), {
         type: "line",
-        data: {
-          labels: seriesData.labels,
-          datasets
-        },
+        data: { labels: seriesData.labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: {
-            mode: "index",
-            intersect: false
-          },
+          interaction: { mode: "index", intersect: false },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: {
-                color: theme.text,
-                font: { size: 11, weight: "600" }
-              }
-            },
+            x: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: "600" } } },
             y: {
               grid: { color: theme.grid },
               ticks: {
@@ -2187,26 +1643,11 @@
             }
           },
           plugins: {
-            datalabels: {
-              display: false
-            },
-            legend: {
-              position: "bottom",
-              labels: {
-                usePointStyle: true,
-                padding: 14,
-                color: theme.text,
-                font: { size: 12 }
-              }
-            },
+            datalabels: { display: false },
+            legend: { position: "bottom", labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } } },
             tooltip: {
               callbacks: {
-                label: (ctx) => {
-                  const val = ctx.parsed.y || 0;
-                  return isPrivacyMode
-                    ? ` ${ctx.dataset.label}: ••••••`
-                    : ` ${ctx.dataset.label}: ${fmtEur(val)}`;
-                }
+                label: (ctx) => isPrivacyMode ? ` ${ctx.dataset.label}: ••••••` : ` ${ctx.dataset.label}: ${fmtEur(ctx.parsed.y || 0)}`
               }
             }
           }
@@ -2222,18 +1663,11 @@
     function updateMicroDropdown(macroValue) {
       const microSelect = document.getElementById("newMicro");
       const options = MICRO_OPTIONS_BY_MACRO[macroValue] || ["Altro"];
-      microSelect.innerHTML = options
-        .map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
-        .join("");
-
+      microSelect.innerHTML = options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("");
       const orizzonteSelect = document.getElementById("newOrizzonte");
-      if (macroValue === "Azionariato") {
-        orizzonteSelect.value = "Lungo termine";
-      } else if (macroValue === "Obbligazionario") {
-        orizzonteSelect.value = "Medio termine";
-      } else {
-        orizzonteSelect.value = "Breve termine";
-      }
+      if (macroValue === "Azionariato") orizzonteSelect.value = "Lungo termine";
+      else if (macroValue === "Obbligazionario") orizzonteSelect.value = "Medio termine";
+      else orizzonteSelect.value = "Breve termine";
     }
 
     function inferBrokerFromDefault(item) {
@@ -2307,7 +1741,10 @@
             customEtfShares = DEFAULT_ETF_SHARES;
           }
           if (saved.marketQuotes && typeof saved.marketQuotes === "object") {
-            MARKET_QUOTES_BY_ISIN = { ...DEFAULT_MARKET_QUOTES, ...saved.marketQuotes };
+            MARKET_QUOTES_BY_ISIN = {
+              ...DEFAULT_MARKET_QUOTES,
+              ...normalizeQuotesMap(saved.marketQuotes)
+            };
           }
           if (saved.pensionData && typeof saved.pensionData === "object") {
             pensionData = { ...DEFAULT_PENSION_DATA, ...saved.pensionData };
@@ -2345,8 +1782,8 @@
           movimenti = data.movimenti.map((m, i) => ({
             id: Number(m.id) || (i + 1),
             nome: String(m.nome || ""),
-            importo: Number(m.importo) || 0,
-            isin: String(m.isin || "N/A"),
+            importo: parseItalianNumber(m.importo),
+            isin: String(m.isin || "N/A").trim(),
             macro: String(m.macro || "Liquidità Libera"),
             micro: String(m.micro || "Conto corrente"),
             data: String(m.data || ""),
@@ -2355,19 +1792,20 @@
           }));
         }
         const cloudHistory = data.storicoPatrimonio || data.storico || data.andamento || data.history;
-        if (Array.isArray(cloudHistory)) {
-          storicoPatrimonio = cloudHistory;
-        }
+        if (Array.isArray(cloudHistory)) storicoPatrimonio = cloudHistory;
         if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
           targets = { ...DEFAULT_TARGETS, ...data.targets };
         }
         if (data.marketQuotes && typeof data.marketQuotes === "object" && Object.keys(data.marketQuotes).length > 0) {
-          MARKET_QUOTES_BY_ISIN = { ...DEFAULT_MARKET_QUOTES, ...data.marketQuotes };
+          MARKET_QUOTES_BY_ISIN = {
+            ...DEFAULT_MARKET_QUOTES,
+            ...normalizeQuotesMap(data.marketQuotes, data.quotesDate || data.updatedAt)
+          };
         }
         if (data.pensionData && typeof data.pensionData === "object") {
           pensionData = { ...DEFAULT_PENSION_DATA, ...data.pensionData };
         }
-        const parsedCloudShares = Number(data.customEtfShares);
+        const parsedCloudShares = parseItalianNumber(data.customEtfShares);
         if (!isNaN(parsedCloudShares) && parsedCloudShares > 0) {
           customEtfShares = parsedCloudShares;
           const inp = document.getElementById("etfSharesInput");
@@ -2427,9 +1865,7 @@
       if (!gasWebAppUrl) return;
       clearTimeout(cloudSaveTimer);
       setSyncStatus("syncing", "In coda per Drive...");
-      cloudSaveTimer = setTimeout(() => {
-        pushToCloud();
-      }, 700);
+      cloudSaveTimer = setTimeout(() => { pushToCloud(); }, 700);
     }
 
     function showToast(id) {
@@ -2445,23 +1881,18 @@
       afterDraw(chart) {
         const meta = chart.getDatasetMeta(0);
         if (!meta || !meta.data || meta.data.length === 0) return;
-
         const { ctx } = chart;
         const centerX = meta.data[0].x;
         const centerY = meta.data[0].y;
         const innerRadius = meta.data[0].innerRadius || 0;
         if (innerRadius <= 0) return;
-
         const cfg = chart.options.plugins.doughnutCenterText || {};
         const mainText = cfg.mainText || "";
         const subText = cfg.subText || "";
-
         ctx.save();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-
         const maxTextWidth = innerRadius * 1.75;
-
         const theme = getThemeColors();
         ctx.fillStyle = theme.text;
         let fontSize = 18;
@@ -2471,13 +1902,11 @@
           ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
         }
         ctx.fillText(mainText, centerX, centerY + (subText ? -7 : 0));
-
         if (subText) {
           ctx.fillStyle = theme.primary;
           ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText(subText, centerX, centerY + 13);
         }
-
         ctx.restore();
       }
     };
@@ -2491,7 +1920,6 @@
 
       document.getElementById("pensionPlainTotal").innerHTML = maskHtml(fmtValEurSuffix(totalPen));
       document.getElementById("pensionChartHeading").textContent = `Posizione al ${pensionData.dataPosizione || "16/11/2026"}`;
-
       const datePosEl = document.getElementById("penDataPosizione");
       if (datePosEl) datePosEl.value = pensionData.dataPosizione || "";
 
@@ -2510,27 +1938,18 @@
       tbody.innerHTML = rowsSpec.map(r => {
         const val = Number(pensionData[r.key]) || 0;
         const labelHtml = `${escapeHtml(r.label)}${r.star ? "<sup>(*)</sup>" : ""}`;
-
         const rightControl = isPrivacyMode
           ? `<span class="privacy-mask">${fmtValEurSuffix(val)}</span>`
           : `<span class="inline-amount-wrap">
                <input type="text" inputmode="decimal" class="pension-breakdown-input" data-pen-key="${r.key}" value="${fmtNumIt(val)}" />
                <span style="font-weight:700; color:var(--muted);">€</span>
              </span>`;
-
-        return `
-          <tr>
-            <td><span class="dot" style="background:${r.color}"></span><strong>${labelHtml}</strong></td>
-            <td class="num">${rightControl}</td>
-          </tr>
-        `;
+        return `<tr><td><span class="dot" style="background:${r.color}"></span><strong>${labelHtml}</strong></td><td class="num">${rightControl}</td></tr>`;
       }).join("");
 
       tbody.querySelectorAll(".pension-breakdown-input").forEach(inp => {
         inp.addEventListener("focus", (e) => e.target.select());
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") e.target.blur();
-        });
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
         inp.addEventListener("change", (e) => {
           const k = e.target.dataset.penKey;
           const parsed = parseSignedItalianNumber(e.target.value);
@@ -2559,7 +1978,6 @@
           const ctx = canvas.getContext("2d");
           const theme = getThemeColors();
           const hasDatalabels = typeof ChartDataLabels !== "undefined";
-
           const positiveItems = rowsSpec
             .map((r, i) => ({
               label: i === 3 ? "Trasferimenti(*)" : r.label,
@@ -2567,19 +1985,14 @@
               color: r.color
             }))
             .filter(item => item.value > 0);
-
           const posSum = positiveItems.reduce((acc, item) => acc + item.value, 0);
-          const labels = positiveItems.map(item => item.label);
-          const dataVals = positiveItems.map(item => item.value);
-          const colors = positiveItems.map(item => item.color);
-
           pensionDoughnutInstance = new Chart(ctx, {
             type: "doughnut",
             data: {
-              labels,
+              labels: positiveItems.map(item => item.label),
               datasets: [{
-                data: dataVals,
-                backgroundColor: colors,
+                data: positiveItems.map(item => item.value),
+                backgroundColor: positiveItems.map(item => item.color),
                 borderColor: theme.border,
                 borderWidth: 2,
                 hoverOffset: 10
@@ -2591,10 +2004,7 @@
               maintainAspectRatio: false,
               cutout: "58%",
               plugins: {
-                doughnutCenterText: {
-                  mainText: fmtEur(totalPen),
-                  subText: "Posizione lorda"
-                },
+                doughnutCenterText: { mainText: fmtEur(totalPen), subText: "Posizione lorda" },
                 datalabels: {
                   display: hasDatalabels,
                   color: "#ffffff",
@@ -2608,18 +2018,13 @@
                     return fmtPct(pct);
                   }
                 },
-                legend: {
-                  position: "bottom",
-                  labels: { padding: 14, usePointStyle: true, color: theme.text, font: { size: 12 } }
-                },
+                legend: { position: "bottom", labels: { padding: 14, usePointStyle: true, color: theme.text, font: { size: 12 } } },
                 tooltip: {
                   callbacks: {
                     label: (c) => {
                       const val = c.parsed;
                       const pct = posSum > 0 ? fmtPct((val / posSum) * 100) : "0,0%";
-                      return isPrivacyMode
-                        ? ` ${c.label}: ${pct} (••••••)`
-                        : ` ${c.label}: ${pct} (${fmtEur(val)})`;
+                      return isPrivacyMode ? ` ${c.label}: ${pct} (••••••)` : ` ${c.label}: ${pct} (${fmtEur(val)})`;
                     }
                   }
                 }
@@ -2634,14 +2039,9 @@
       const isPrevidenza = currentView === "previdenza";
       document.getElementById("previdenzaViewSection").style.display = isPrevidenza ? "block" : "none";
       document.getElementById("portfolioMainContent").style.display = isPrevidenza ? "none" : "block";
-
-      document.querySelectorAll(".controls .btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.view === currentView);
-      });
+      document.querySelectorAll(".controls .btn").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
       const menuPrevBtn = document.getElementById("openPrevidenzaViewBtn");
-      if (menuPrevBtn) {
-        menuPrevBtn.classList.toggle("active-view-item", isPrevidenza);
-      }
+      if (menuPrevBtn) menuPrevBtn.classList.toggle("active-view-item", isPrevidenza);
     }
 
     function getRowDotColor(m) {
@@ -2650,9 +2050,7 @@
         const idx = activeMov.findIndex(x => x.id === m.id);
         return idx >= 0 ? INSTRUMENT_PALETTE[idx % INSTRUMENT_PALETTE.length] : "#cbd5e1";
       }
-      if (currentView === "orizzonte") {
-        return ORIZZONTE_COLORS[m.orizzonte] || "#64748b";
-      }
+      if (currentView === "orizzonte") return ORIZZONTE_COLORS[m.orizzonte] || "#64748b";
       if (currentView === "broker") {
         const brokers = [...new Set(movimenti.filter(x => (Number(x.importo) || 0) > 0).map(x => x.broker || "Non specificato"))];
         const bIdx = brokers.indexOf(m.broker || "Non specificato");
@@ -2663,24 +2061,15 @@
 
     function renderCostModal() {
       const tbody = document.getElementById("costModalBody");
-      let totalAnnualCost = 0;
-      let totalBolli = 0;
-      let totalTer = 0;
+      let totalAnnualCost = 0, totalBolli = 0, totalTer = 0;
 
       tbody.innerHTML = COSTI_MICRO_ASSET.map(rule => {
         const cap = movimenti
           .filter(m => (m.micro || "").toLowerCase() === rule.micro.toLowerCase())
           .reduce((s, m) => s + (Number(m.importo) || 0), 0);
-
-        let bolloAnn = 0;
-        if (rule.bolloFisso) {
-          bolloAnn = cap > 5000 ? rule.bolloFisso : 0;
-        } else {
-          bolloAnn = cap * (rule.bolloPct / 100);
-        }
+        const bolloAnn = rule.bolloFisso ? (cap > 5000 ? rule.bolloFisso : 0) : cap * (rule.bolloPct / 100);
         const terAnn = cap * (rule.gestionePct / 100);
         const rowCost = bolloAnn + terAnn + (cap > 0 ? rule.tenuta : 0);
-
         totalBolli += bolloAnn;
         totalTer += terAnn;
         totalAnnualCost += rowCost;
@@ -2725,22 +2114,12 @@
       const total = movimenti.reduce((acc, m) => acc + (Number(m.importo) || 0), 0);
       const classes = Object.keys(DEFAULT_TARGETS);
       const assetClassData = classes.map(label => {
-        const value = movimenti
-          .filter(m => m.macro === label)
-          .reduce((acc, m) => acc + (Number(m.importo) || 0), 0);
+        const value = movimenti.filter(m => m.macro === label).reduce((acc, m) => acc + (Number(m.importo) || 0), 0);
         const pct = total > 0 ? (value / total) * 100 : 0;
         const targetPct = Number(targets[label]) || 0;
         const targetVal = total * (targetPct / 100);
         const gap = targetVal - value;
-        return {
-          label,
-          value,
-          pct,
-          targetPct,
-          targetVal,
-          gap,
-          color: ASSET_COLORS[label] || "#64748b"
-        };
+        return { label, value, pct, targetPct, targetVal, gap, color: ASSET_COLORS[label] || "#64748b" };
       });
       return { total, assetClassData };
     }
@@ -2866,14 +2245,8 @@
       });
 
       tbody.querySelectorAll(".inline-amount").forEach(inp => {
-        inp.addEventListener("focus", (e) => {
-          e.target.select();
-        });
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.target.blur();
-          }
-        });
+        inp.addEventListener("focus", (e) => e.target.select());
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
         inp.addEventListener("change", (e) => {
           const id = Number(e.target.dataset.id);
           const newVal = parseItalianNumber(e.target.value);
@@ -2908,30 +2281,15 @@
       if (chartInstance) chartInstance.destroy();
       const theme = getThemeColors();
 
-      let labels = [], datasets = [];
-      let primaryValues = [];
+      let labels = [], datasets = [], primaryValues = [];
 
       if (currentView === "target") {
         document.getElementById("chartTitle").textContent = "Confronto Allocazione Attuale vs Target";
         labels = assetClassData.map(d => d.label);
         primaryValues = assetClassData.map(d => d.value);
         datasets = [
-          {
-            label: "Attuale",
-            data: primaryValues,
-            backgroundColor: assetClassData.map(d => d.color),
-            borderColor: theme.border,
-            borderWidth: 2,
-            hoverOffset: 8
-          },
-          {
-            label: "Target",
-            data: assetClassData.map(d => d.targetVal),
-            backgroundColor: assetClassData.map(d => d.color + "88"),
-            borderColor: theme.border,
-            borderWidth: 2,
-            hoverOffset: 6
-          }
+          { label: "Attuale", data: primaryValues, backgroundColor: assetClassData.map(d => d.color), borderColor: theme.border, borderWidth: 2, hoverOffset: 8 },
+          { label: "Target", data: assetClassData.map(d => d.targetVal), backgroundColor: assetClassData.map(d => d.color + "88"), borderColor: theme.border, borderWidth: 2, hoverOffset: 6 }
         ];
       } else {
         let colors = [];
@@ -2950,9 +2308,7 @@
         } else if (currentView === "orizzonte") {
           document.getElementById("chartTitle").textContent = "Ripartizione per Orizzonte Temporale";
           const groups = {};
-          movimenti.filter(m => m.importo > 0).forEach(m => {
-            groups[m.orizzonte] = (groups[m.orizzonte] || 0) + m.importo;
-          });
+          movimenti.filter(m => m.importo > 0).forEach(m => { groups[m.orizzonte] = (groups[m.orizzonte] || 0) + m.importo; });
           labels = Object.keys(groups);
           primaryValues = Object.values(groups);
           colors = labels.map(lbl => ORIZZONTE_COLORS[lbl] || "#64748b");
@@ -2969,13 +2325,7 @@
           colors = labels.map((lbl, idx) => getBrokerColor(lbl, idx));
         }
 
-        datasets = [{
-          data: primaryValues,
-          backgroundColor: colors,
-          borderColor: theme.border,
-          borderWidth: 2,
-          hoverOffset: 10
-        }];
+        datasets = [{ data: primaryValues, backgroundColor: colors, borderColor: theme.border, borderWidth: 2, hoverOffset: 10 }];
       }
 
       let centerTopLabel = "Totale Investito";
@@ -2997,10 +2347,7 @@
 
       chartInstance = new Chart(ctx, {
         type: "doughnut",
-        data: {
-          labels,
-          datasets
-        },
+        data: { labels, datasets },
         plugins: hasDatalabels ? [doughnutCenterPlugin] : [],
         options: {
           responsive: true,
@@ -3008,18 +2355,13 @@
           cutout: currentView === "target" ? "48%" : "58%",
           onClick: (_, elements) => {
             if (elements.length > 0) {
-              const idx = elements[0].index;
-              const clickedLabel = labels[idx];
+              const clickedLabel = labels[elements[0].index];
               activeFilter = (activeFilter === clickedLabel) ? null : clickedLabel;
               refreshAll();
             }
           },
           plugins: {
-            doughnutCenterText: {
-              topLabel: centerTopLabel,
-              mainText: centerMainText,
-              subText: centerSubText
-            },
+            doughnutCenterText: { topLabel: centerTopLabel, mainText: centerMainText, subText: centerSubText },
             datalabels: {
               display: hasDatalabels,
               color: "#ffffff",
@@ -3034,19 +2376,14 @@
                 return isPrivacyMode ? "••••" : fmtEur(value);
               }
             },
-            legend: {
-              position: "bottom",
-              labels: { padding: 14, usePointStyle: true, color: theme.text, font: { size: 12 } }
-            },
+            legend: { position: "bottom", labels: { padding: 14, usePointStyle: true, color: theme.text, font: { size: 12 } } },
             tooltip: {
               callbacks: {
                 label: (ctx) => {
                   const val = ctx.parsed;
                   const pct = total > 0 ? fmtPct((val / total) * 100) : "0,0%";
                   const seriesPrefix = currentView === "target" ? `${ctx.dataset.label} - ` : "";
-                  if (isPrivacyMode) {
-                    return ` ${seriesPrefix}${ctx.label}: ${pct} (••••••)`;
-                  }
+                  if (isPrivacyMode) return ` ${seriesPrefix}${ctx.label}: ${pct} (••••••)`;
                   return chartValueMode === "percent"
                     ? ` ${seriesPrefix}${ctx.label}: ${pct} (${fmtEur(val)})`
                     : ` ${seriesPrefix}${ctx.label}: ${fmtEur(val)} (${pct})`;
@@ -3058,50 +2395,61 @@
       });
     }
 
-    function showRefreshStatus(targetScope, success) {
+    function showRefreshStatus(targetScope, success, customMsg = "") {
       const statusId = targetScope === "bond" ? "bondRefreshStatus" : "etfRefreshStatus";
       const el = document.getElementById(statusId);
       if (!el) return;
-      el.textContent = success ? "✓ Aggiornamento effettuato" : "✕ Aggiornamento non riuscito";
+      el.textContent = customMsg || (success ? "✓ Aggiornamento effettuato" : "✕ Aggiornamento non riuscito");
       el.style.color = success ? "var(--green)" : "var(--red)";
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 3000);
+      el._timer = setTimeout(() => el.classList.remove("show"), 3500);
     }
 
     function applyInlineQuotesAndRefresh(targetScope) {
       try {
-        const selector = targetScope === "bond"
-          ? "#bondPerfBody .inline-quote"
-          : "#etfPerfBody .inline-quote";
+        const selector = targetScope === "bond" ? "#bondPerfBody .inline-quote" : "#etfPerfBody .inline-quote";
         const inputs = document.querySelectorAll(selector);
         const todayStr = new Date().toLocaleDateString("it-IT");
         let validCount = 0;
 
         inputs.forEach(inp => {
-          const isin = inp.dataset.isin;
+          const isin = String(inp.dataset.isin || "").trim().toUpperCase();
           const parsed = parseItalianNumber(inp.value);
           if (isin && parsed > 0) {
             const prev = MARKET_QUOTES_BY_ISIN[isin] || { type: targetScope };
-            const changed = Math.abs((prev.price || 0) - parsed) > 0.00001;
+            const changed = Math.abs((Number(prev.price) || 0) - parsed) > 0.00001;
             MARKET_QUOTES_BY_ISIN[isin] = {
               ...prev,
               price: parsed,
               date: changed ? todayStr : (prev.date || todayStr)
             };
+            inp.value = fmtNumIt(parsed);
             validCount++;
           }
         });
 
+        if (targetScope === "etf" && !isPrivacyMode) {
+          const sharesInp = document.getElementById("etfSharesInput");
+          if (sharesInp) {
+            const parsedShares = parseItalianNumber(sharesInp.value);
+            if (parsedShares > 0) {
+              customEtfShares = parsedShares;
+              sharesInp.value = fmtSharesIt(parsedShares);
+            }
+          }
+        }
+
         if (validCount === 0 && inputs.length > 0) {
-          showRefreshStatus(targetScope, false);
+          showRefreshStatus(targetScope, false, "✕ Inserisci una quotazione valida");
           return;
         }
 
         saveState();
         renderPerformanceWidgets();
-        showRefreshStatus(targetScope, true);
+        showRefreshStatus(targetScope, true, "✓ Quotazioni aggiornate");
       } catch (e) {
+        console.error("Errore applyInlineQuotesAndRefresh:", e);
         showRefreshStatus(targetScope, false);
       }
     }
@@ -3127,7 +2475,8 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             key: gasApiKey,
-            action: "refreshQuotes"
+            action: "refreshQuotes",
+            scope
           })
         });
         const data = await res.json();
@@ -3135,14 +2484,40 @@
           throw new Error(data && data.message ? data.message : "Errore aggiornamento quotazioni");
         }
 
-        if (data.marketQuotes && typeof data.marketQuotes === "object") {
-          MARKET_QUOTES_BY_ISIN = { ...MARKET_QUOTES_BY_ISIN, ...data.marketQuotes };
-          saveLocalCache();
-          renderPerformanceWidgets();
+        const todayStr = new Date().toLocaleDateString("it-IT");
+        const rawQuotesObj = data.marketQuotes || data.quotes || null;
+        let hasAnyQuoteUpdate = false;
+
+        if (rawQuotesObj && typeof rawQuotesObj === "object") {
+          const normalizedIncoming = normalizeQuotesMap(rawQuotesObj, data.quotesDate || data.updatedAt || todayStr);
+          Object.entries(normalizedIncoming).forEach(([isin, newQuote]) => {
+            const prevQuote = MARKET_QUOTES_BY_ISIN[isin] || {};
+            const priceChanged = Math.abs((Number(prevQuote.price) || 0) - (Number(newQuote.price) || 0)) > 0.00001;
+            MARKET_QUOTES_BY_ISIN[isin] = {
+              ...prevQuote,
+              ...newQuote,
+              date: newQuote.date || (priceChanged ? todayStr : (prevQuote.date || todayStr))
+            };
+            if (priceChanged) hasAnyQuoteUpdate = true;
+          });
         }
 
-        const updatedCount = Array.isArray(data.updated) ? data.updated.length : 0;
-        const skippedCount = Array.isArray(data.skipped) ? data.skipped.length : 0;
+        if (data.customEtfShares !== undefined) {
+          const parsedShares = parseItalianNumber(data.customEtfShares);
+          if (parsedShares > 0) {
+            customEtfShares = parsedShares;
+            const inp = document.getElementById("etfSharesInput");
+            if (inp) inp.value = fmtSharesIt(customEtfShares);
+          }
+        }
+
+        saveLocalCache();
+        renderPerformanceWidgets();
+
+        const updatedArr = Array.isArray(data.updated) ? data.updated : [];
+        const skippedArr = Array.isArray(data.skipped) ? data.skipped : [];
+        const updatedCount = updatedArr.length;
+        const skippedCount = skippedArr.length;
 
         if (el) {
           if (updatedCount > 0 && skippedCount === 0) {
@@ -3151,6 +2526,9 @@
           } else if (updatedCount > 0) {
             el.textContent = `✓ Aggiornate ${updatedCount} (${skippedCount} invariate)`;
             el.style.color = "var(--amber)";
+          } else if (hasAnyQuoteUpdate || rawQuotesObj) {
+            el.textContent = "✓ Quotazioni sincronizzate";
+            el.style.color = "var(--green)";
           } else {
             el.textContent = "ℹ Valori invariati (nessuna nuova lettura)";
             el.style.color = "var(--muted)";
@@ -3161,7 +2539,7 @@
         }
       } catch (err) {
         console.error("Errore fetchAutoQuotesFromCloud:", err);
-        showRefreshStatus(scope, false);
+        showRefreshStatus(scope, false, "✕ Errore aggiornamento automatico");
       }
     }
 
@@ -3191,54 +2569,25 @@
         data: {
           labels,
           datasets: [
-            {
-              label: "Investito",
-              data: investedVals,
-              backgroundColor: "#94a3b8",
-              borderRadius: 6,
-              barPercentage: 0.65,
-              categoryPercentage: 0.6
-            },
-            {
-              label: "Valore di Mercato",
-              data: marketVals,
-              backgroundColor: marketColors,
-              borderRadius: 6,
-              barPercentage: 0.65,
-              categoryPercentage: 0.6
-            }
+            { label: "Investito", data: investedVals, backgroundColor: "#94a3b8", borderRadius: 6, barPercentage: 0.65, categoryPercentage: 0.6 },
+            { label: "Valore di Mercato", data: marketVals, backgroundColor: marketColors, borderRadius: 6, barPercentage: 0.65, categoryPercentage: 0.6 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: {
-            padding: { top: 22, right: 12, left: 4, bottom: 0 }
-          },
+          layout: { padding: { top: 22, right: 12, left: 4, bottom: 0 } },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: {
-                font: { size: 11, weight: "600" },
-                color: theme.text
-              }
-            },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" }, color: theme.text } },
             y: {
               min: suggestedMin,
               max: suggestedMax,
               grid: { color: theme.grid },
-              ticks: {
-                font: { size: 11 },
-                color: theme.muted,
-                callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "")
-              }
+              ticks: { font: { size: 11 }, color: theme.muted, callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "") }
             }
           },
           plugins: {
-            legend: {
-              position: "bottom",
-              labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } }
-            },
+            legend: { position: "bottom", labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } } },
             datalabels: {
               display: hasDatalabels,
               anchor: "end",
@@ -3268,12 +2617,10 @@
                     const diff = val - inv;
                     const pct = inv > 0 ? (diff / inv) * 100 : 0;
                     const sign = diff > 0.005 ? "+" : "";
-                    if (isPrivacyMode) {
-                      return ` Valore di Mercato: •••••• (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
-                    }
+                    if (isPrivacyMode) return ` Valore di Mercato: •••••• (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
                     return ` Valore di Mercato: ${fmtEur(val)} (${sign}${fmtEur(diff)} / ${sign}${pct.toFixed(2).replace(".", ",")}%)`;
                   }
-                  return isPrivacyMode ? ` Investito: ••••••` : ` Investito: ${fmtEur(val)}`;
+                  return ` Investito: ${isPrivacyMode ? "••••••" : fmtEur(val)}`;
                 }
               }
             }
@@ -3290,21 +2637,18 @@
       const etfNoteText = document.getElementById("etfNoteText");
       const etfSubInfo = document.getElementById("etfSubInfo");
 
-      let totEtfInv = 0;
-      let totEtfMkt = 0;
-      const etfChartLabels = [];
-      const etfChartInv = [];
-      const etfChartMkt = [];
-      let latestEtfPrice = 127.17;
-      let latestEtfDate = "27/11/2026";
+      let totEtfInv = 0, totEtfMkt = 0;
+      const etfChartLabels = [], etfChartInv = [], etfChartMkt = [];
+      let latestEtfPrice = 127.17, latestEtfDate = "27/11/2026";
 
       etfBody.innerHTML = etfs.map(e => {
-        const q = MARKET_QUOTES_BY_ISIN[e.isin] || { price: 127.17, date: "27/11/2026" };
-        latestEtfPrice = q.price;
+        const cleanIsin = String(e.isin || "").trim().toUpperCase();
+        const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 127.17, date: "27/11/2026" };
+        latestEtfPrice = Number(q.price) || 127.17;
         latestEtfDate = q.date || "27/11/2026";
         const inv = Number(e.importo) || 0;
         const hasShares = typeof customEtfShares === "number" && customEtfShares > 0;
-        const mktVal = hasShares ? customEtfShares * q.price : 0;
+        const mktVal = hasShares ? customEtfShares * latestEtfPrice : 0;
 
         totEtfInv += inv;
         totEtfMkt += mktVal;
@@ -3315,7 +2659,7 @@
         const priceInputHtml = `
           <span class="inline-amount-wrap">
             <span style="color:var(--muted); font-weight:600;">€</span>
-            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${escapeHtml(e.isin)}" value="${fmtNumIt(q.price)}" title="Modifica prezzo di mercato" />
+            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${escapeHtml(cleanIsin)}" value="${fmtNumIt(latestEtfPrice)}" title="Modifica prezzo di mercato" />
           </span>
         `;
 
@@ -3331,7 +2675,7 @@
 
           return `
             <tr>
-              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code> • ${sharesLabel}</div></td>
+              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code> • ${sharesLabel}</div></td>
               <td class="num">${priceInputHtml}</td>
               <td class="num">${maskHtml(fmtEur(inv))}</td>
               <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
@@ -3341,7 +2685,7 @@
         } else {
           return `
             <tr>
-              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(e.isin)}</code></div></td>
+              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
               <td class="num">${priceInputHtml}</td>
               <td class="num">${maskHtml(fmtEur(inv))}</td>
               <td class="num" style="color:var(--muted);">—</td>
@@ -3389,19 +2733,18 @@
       }
 
       const bonds = movimenti.filter(m => m.macro === "Obbligazionario");
-      let totBondInv = 0;
-      let totBondClean = 0;
-      const bondChartLabels = [];
-      const bondChartInv = [];
-      const bondChartMkt = [];
+      let totBondInv = 0, totBondClean = 0;
+      const bondChartLabels = [], bondChartInv = [], bondChartMkt = [];
       let latestBondDate = "27/11/2026";
 
       const bondBody = document.getElementById("bondPerfBody");
       bondBody.innerHTML = bonds.map(b => {
-        const q = MARKET_QUOTES_BY_ISIN[b.isin] || { price: 100.00, date: "27/11/2026" };
+        const cleanIsin = String(b.isin || "").trim().toUpperCase();
+        const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 100.00, date: "27/11/2026" };
+        const qPrice = Number(q.price) || 100.00;
         latestBondDate = q.date || latestBondDate;
         const inv = Number(b.importo) || 0;
-        const mktVal = inv * (q.price / 100.0);
+        const mktVal = inv * (qPrice / 100.0);
         const diff = mktVal - inv;
         const pct = inv > 0 ? (diff / inv) * 100 : 0;
 
@@ -3413,16 +2756,15 @@
 
         const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
         const sign = diff > 0.005 ? "+" : "";
-
         const perfLabel = isPrivacyMode
           ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
           : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
 
         return `
           <tr>
-            <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(b.isin)}</code></div></td>
+            <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
             <td class="num">
-              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(b.isin)}" value="${fmtNumIt(q.price)}" title="Modifica quotazione corso secco" />
+              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(cleanIsin)}" value="${fmtNumIt(qPrice)}" title="Modifica quotazione corso secco" />
             </td>
             <td class="num">${maskHtml(fmtEur(inv))}</td>
             <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
@@ -3458,9 +2800,7 @@
 
       document.querySelectorAll(".inline-quote").forEach(inp => {
         inp.addEventListener("focus", (e) => e.target.select());
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") e.target.blur();
-        });
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
         inp.addEventListener("change", (e) => {
           const scope = e.target.dataset.scope;
           applyInlineQuotesAndRefresh(scope);
@@ -3471,29 +2811,17 @@
     function renderBrokerWidget(total) {
       const activeMov = movimenti.filter(m => (Number(m.importo) || 0) > 0);
       const brokerMap = {};
-
       activeMov.forEach(m => {
         const bName = (m.broker || "Non specificato").trim();
         if (!brokerMap[bName]) {
-          brokerMap[bName] = {
-            broker: bName,
-            total: 0,
-            count: 0,
-            liquidityFitd: 0,
-            securities: 0,
-            macros: {}
-          };
+          brokerMap[bName] = { broker: bName, total: 0, count: 0, liquidityFitd: 0, securities: 0, macros: {} };
         }
         const val = Number(m.importo) || 0;
         brokerMap[bName].total += val;
         brokerMap[bName].count += 1;
         brokerMap[bName].macros[m.macro] = (brokerMap[bName].macros[m.macro] || 0) + val;
-
-        if (m.macro === "Liquidità Remunerata" || m.macro === "Liquidità Libera") {
-          brokerMap[bName].liquidityFitd += val;
-        } else {
-          brokerMap[bName].securities += val;
-        }
+        if (m.macro === "Liquidità Remunerata" || m.macro === "Liquidità Libera") brokerMap[bName].liquidityFitd += val;
+        else brokerMap[bName].securities += val;
       });
 
       const brokerList = Object.values(brokerMap).sort((a, b) => b.total - a.total);
@@ -3503,14 +2831,12 @@
       tbody.innerHTML = brokerList.map((b, idx) => {
         const pct = total > 0 ? (b.total / total) * 100 : 0;
         const color = getBrokerColor(b.broker, idx);
-
         const macroTags = Object.entries(b.macros)
           .sort((a, z) => z[1] - a[1])
           .map(([mName, mVal]) => {
             const mPct = b.total > 0 ? ((mVal / b.total) * 100).toFixed(0) : 0;
             return `<span style="display:inline-block; font-size:0.75rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:6px; padding:2px 6px; margin:2px 4px 2px 0;">${escapeHtml(mName)}: <strong>${mPct}%</strong></span>`;
-          })
-          .join("");
+          }).join("");
 
         let fitdBadgeHtml = "";
         if (b.liquidityFitd <= 0) {
@@ -3577,7 +2903,6 @@
       if (brokerChartInstance) brokerChartInstance.destroy();
       const ctx = document.getElementById("brokerBarChart").getContext("2d");
       const theme = getThemeColors();
-
       const labels = brokerList.map(b => b.broker);
       const macroKeys = Object.keys(DEFAULT_TARGETS);
       const datasets = macroKeys.map(macro => ({
@@ -3587,7 +2912,6 @@
         borderRadius: 4,
         barThickness: 28
       }));
-
       const hasDatalabels = typeof ChartDataLabels !== "undefined";
 
       brokerChartInstance = new Chart(ctx, {
@@ -3598,29 +2922,11 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: {
-              stacked: true,
-              grid: { color: theme.grid },
-              ticks: {
-                font: { size: 11 },
-                color: theme.muted,
-                callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "")
-              }
-            },
-            y: {
-              stacked: true,
-              grid: { display: false },
-              ticks: {
-                font: { size: 12, weight: "700" },
-                color: theme.text
-              }
-            }
+            x: { stacked: true, grid: { color: theme.grid }, ticks: { font: { size: 11 }, color: theme.muted, callback: (val) => isPrivacyMode ? "••••" : fmtEur(val).replace(",00", "") } },
+            y: { stacked: true, grid: { display: false }, ticks: { font: { size: 12, weight: "700" }, color: theme.text } }
           },
           plugins: {
-            legend: {
-              position: "bottom",
-              labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } }
-            },
+            legend: { position: "bottom", labels: { usePointStyle: true, padding: 14, color: theme.text, font: { size: 12 } } },
             datalabels: {
               display: hasDatalabels,
               color: "#ffffff",
@@ -3637,9 +2943,7 @@
                 label: (ctx) => {
                   const val = ctx.parsed.x || 0;
                   const pct = total > 0 ? fmtPct((val / total) * 100) : "0,0%";
-                  return isPrivacyMode
-                    ? ` ${ctx.dataset.label}: •••••• (${pct} del portafoglio)`
-                    : ` ${ctx.dataset.label}: ${fmtEur(val)} (${pct} del portafoglio)`;
+                  return isPrivacyMode ? ` ${ctx.dataset.label}: •••••• (${pct} del portafoglio)` : ` ${ctx.dataset.label}: ${fmtEur(val)} (${pct} del portafoglio)`;
                 }
               }
             }
@@ -3664,7 +2968,6 @@
       }
     }
 
-    /* Hamburger Menu & App Deep Links */
     const hamburgerBtn = document.getElementById("hamburgerToggleBtn");
     const hamburgerDropdown = document.getElementById("hamburgerDropdown");
 
@@ -3682,9 +2985,7 @@
     });
 
     document.addEventListener("click", (e) => {
-      if (!document.getElementById("hamburgerWrapper").contains(e.target)) {
-        closeHamburgerMenu();
-      }
+      if (!document.getElementById("hamburgerWrapper").contains(e.target)) closeHamburgerMenu();
     });
 
     document.getElementById("openPrevidenzaViewBtn").addEventListener("click", () => {
@@ -3716,33 +3017,21 @@
         const appKey = link.dataset.app;
         const isAndroid = /Android/i.test(navigator.userAgent);
         const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
         if (isAndroid) {
           const intents = {
             bnl: "intent://#Intent;package=it.bnl.mobile;S.browser_fallback_url=https%3A%2F%2Fwww.bnl.it;end",
             scalable: "intent://#Intent;package=com.scalable.capital.client;S.browser_fallback_url=https%3A%2F%2Fde.scalable.capital%2Fcockpit;end",
             bbva: "intent://#Intent;package=com.bbva.bbvacontigo;S.browser_fallback_url=https%3A%2F%2Fwww.bbva.it;end"
           };
-          if (intents[appKey]) {
-            e.preventDefault();
-            window.location.href = intents[appKey];
-          }
+          if (intents[appKey]) { e.preventDefault(); window.location.href = intents[appKey]; }
         } else if (isIOS) {
-          const customSchemes = {
-            bnl: "bnl://",
-            scalable: "scalablecapital://",
-            bbva: "bbva://"
-          };
+          const customSchemes = { bnl: "bnl://", scalable: "scalablecapital://", bbva: "bbva://" };
           const fallbackUrl = link.getAttribute("href");
           if (customSchemes[appKey]) {
             e.preventDefault();
             const start = Date.now();
             window.location.href = customSchemes[appKey];
-            setTimeout(() => {
-              if (Date.now() - start < 1800 && fallbackUrl) {
-                window.open(fallbackUrl, "_blank", "noopener,noreferrer");
-              }
-            }, 900);
+            setTimeout(() => { if (Date.now() - start < 1800 && fallbackUrl) window.open(fallbackUrl, "_blank", "noopener,noreferrer"); }, 900);
           }
         } else {
           link.setAttribute("target", "_blank");
@@ -3759,9 +3048,7 @@
 
     document.getElementById("darkModeToggleBtn").addEventListener("click", () => {
       isDarkMode = !isDarkMode;
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, isDarkMode ? "dark" : "light");
-      } catch (e) {}
+      try { localStorage.setItem(THEME_STORAGE_KEY, isDarkMode ? "dark" : "light"); } catch (e) {}
       applyThemeUI();
       refreshAll();
     });
@@ -3782,12 +3069,9 @@
       renderCostModal();
       costModal.classList.add("open");
     });
-    document.getElementById("closeCostModalBtn").addEventListener("click", () => {
-      costModal.classList.remove("open");
-    });
-    costModal.addEventListener("click", (e) => {
-      if (e.target === costModal) costModal.classList.remove("open");
-    });
+    document.getElementById("closeCostModalBtn").addEventListener("click", () => costModal.classList.remove("open"));
+    costModal.addEventListener("click", (e) => { if (e.target === costModal) costModal.classList.remove("open"); });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeHamburgerMenu();
@@ -3796,16 +3080,11 @@
       }
     });
 
-    document.getElementById("newMacro").addEventListener("change", (e) => {
-      updateMicroDropdown(e.target.value);
-    });
+    document.getElementById("newMacro").addEventListener("change", (e) => updateMicroDropdown(e.target.value));
 
     const newImportoInput = document.getElementById("newImporto");
     newImportoInput.addEventListener("blur", (e) => {
-      if (e.target.value.trim() !== "") {
-        const parsed = parseItalianNumber(e.target.value);
-        e.target.value = fmtNumIt(parsed);
-      }
+      if (e.target.value.trim() !== "") e.target.value = fmtNumIt(parseItalianNumber(e.target.value));
     });
 
     document.getElementById("addAssetForm").addEventListener("submit", (e) => {
@@ -3824,21 +3103,10 @@
         const [y, m, d] = rawDate.split("-");
         formattedDate = `${d}/${m}/${y}`;
       }
-
       if (!nome || isNaN(importo) || importo < 0) return;
 
       const nextId = movimenti.length > 0 ? Math.max(...movimenti.map(m => Number(m.id) || 0)) + 1 : 1;
-      movimenti.unshift({
-        id: nextId,
-        nome,
-        importo,
-        isin,
-        macro,
-        micro,
-        data: formattedDate,
-        orizzonte,
-        broker
-      });
+      movimenti.unshift({ id: nextId, nome, importo, isin, macro, micro, data: formattedDate, orizzonte, broker });
 
       saveState();
       e.target.reset();
@@ -3881,39 +3149,15 @@
     document.getElementById("saveSingleHtmlBtn").addEventListener("click", () => {
       closeHamburgerMenu();
       let sourceHtml = RAW_INITIAL_HTML;
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_MOVIMENTI = \[[\s\S]*?\n    \];/,
-        `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_STORICO_PATRIMONIO = \[[\s\S]*?\n    \];/,
-        `const DEFAULT_STORICO_PATRIMONIO = ${JSON.stringify(storicoPatrimonio, null, 6)};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_TARGETS = \{[\s\S]*?\n    \};/,
-        `const DEFAULT_TARGETS = ${JSON.stringify(targets, null, 6)};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_MARKET_QUOTES = \{[\s\S]*?\n    \};/,
-        `const DEFAULT_MARKET_QUOTES = ${JSON.stringify(MARKET_QUOTES_BY_ISIN, null, 6)};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_PENSION_DATA = \{[\s\S]*?\n    \};/,
-        `const DEFAULT_PENSION_DATA = ${JSON.stringify(pensionData, null, 6)};`
-      );
+      sourceHtml = sourceHtml.replace(/const DEFAULT_MOVIMENTI = \[[\s\S]*?\];/, `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_STORICO_PATRIMONIO = \[[\s\S]*?\];/, `const DEFAULT_STORICO_PATRIMONIO = ${JSON.stringify(storicoPatrimonio, null, 6)};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_TARGETS = \{[\s\S]*?\};/, `const DEFAULT_TARGETS = ${JSON.stringify(targets, null, 6)};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_MARKET_QUOTES = \{[\s\S]*?\};/, `const DEFAULT_MARKET_QUOTES = ${JSON.stringify(MARKET_QUOTES_BY_ISIN, null, 6)};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_PENSION_DATA = \{[\s\S]*?\};/, `const DEFAULT_PENSION_DATA = ${JSON.stringify(pensionData, null, 6)};`);
       const sharesToSave = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : 0;
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_ETF_SHARES = [0-9.]+;/,
-        `const DEFAULT_ETF_SHARES = ${sharesToSave};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_GAS_WEBAPP_URL = ["'][^"']*["'];/,
-        `const DEFAULT_GAS_WEBAPP_URL = ${JSON.stringify(gasWebAppUrl)};`
-      );
-      sourceHtml = sourceHtml.replace(
-        /const DEFAULT_GAS_API_KEY = ["'][^"']*["'];/,
-        `const DEFAULT_GAS_API_KEY = ${JSON.stringify(gasApiKey)};`
-      );
+      sourceHtml = sourceHtml.replace(/const DEFAULT_ETF_SHARES = [0-9.]+;/, `const DEFAULT_ETF_SHARES = ${sharesToSave};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_GAS_WEBAPP_URL = ["'][^"']*["'];/, `const DEFAULT_GAS_WEBAPP_URL = ${JSON.stringify(gasWebAppUrl)};`);
+      sourceHtml = sourceHtml.replace(/const DEFAULT_GAS_API_KEY = ["'][^"']*["'];/, `const DEFAULT_GAS_API_KEY = ${JSON.stringify(gasApiKey)};`);
       const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3991,12 +3235,7 @@
     etfSharesInputEl.addEventListener("input", (e) => {
       if (isPrivacyMode) return;
       const raw = e.target.value.trim();
-      if (!raw) {
-        customEtfShares = null;
-      } else {
-        const val = parseItalianNumber(raw);
-        customEtfShares = val > 0 ? val : null;
-      }
+      customEtfShares = !raw ? null : (parseItalianNumber(raw) > 0 ? parseItalianNumber(raw) : null);
       saveState();
       renderPerformanceWidgets();
     });
@@ -4021,57 +3260,40 @@
     }
     document.getElementById("cloudSyncBadge").addEventListener("click", openGasModal);
     document.getElementById("closeGasModalBtn").addEventListener("click", () => gasModal.classList.remove("open"));
-    gasModal.addEventListener("click", (e) => {
-      if (e.target === gasModal) gasModal.classList.remove("open");
-    });
+    gasModal.addEventListener("click", (e) => { if (e.target === gasModal) gasModal.classList.remove("open"); });
+
     document.getElementById("saveGasConfigBtn").addEventListener("click", async () => {
-      const url = document.getElementById("gasUrlInput").value;
-      const key = document.getElementById("gasKeyInput").value;
-      saveGasConfig(url, key);
+      saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
       gasModal.classList.remove("open");
       await fetchFromCloud();
     });
     document.getElementById("pullFromCloudBtn").addEventListener("click", async () => {
-      const url = document.getElementById("gasUrlInput").value;
-      const key = document.getElementById("gasKeyInput").value;
-      saveGasConfig(url, key);
+      saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
       gasModal.classList.remove("open");
       await fetchFromCloud();
     });
     document.getElementById("pushToCloudBtn").addEventListener("click", async () => {
-      const url = document.getElementById("gasUrlInput").value;
-      const key = document.getElementById("gasKeyInput").value;
-      saveGasConfig(url, key);
+      saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
       gasModal.classList.remove("open");
       await pushToCloud();
     });
     document.getElementById("syncNowBtn").addEventListener("click", () => {
-      if (!gasWebAppUrl) {
-        openGasModal();
-      } else {
-        fetchFromCloud();
-      }
+      if (!gasWebAppUrl) openGasModal();
+      else fetchFromCloud();
     });
 
     initTheme();
     updateMicroDropdown("Azionariato");
     loadState();
-    if (customEtfShares) {
-      document.getElementById("etfSharesInput").value = fmtSharesIt(customEtfShares);
-    } else {
-      document.getElementById("etfSharesInput").value = "";
-    }
+    document.getElementById("etfSharesInput").value = customEtfShares ? fmtSharesIt(customEtfShares) : "";
     refreshAll();
     if (typeof Chart === "undefined") {
       document.querySelectorAll(".chart-wrap, .history-chart-wrap, .pension-chart-wrap").forEach(box => {
         box.innerHTML = `<p style="padding:20px; color:var(--muted); font-size:0.88rem;">Libreria Chart.js non caricata: verifica la connessione internet per visualizzare i grafici.</p>`;
       });
     }
-    if (gasWebAppUrl) {
-      fetchFromCloud();
-    } else {
-      setSyncStatus("", "Configura Drive");
-    }
+    if (gasWebAppUrl) fetchFromCloud();
+    else setSyncStatus("", "Configura Drive");
   </script>
 </body>
 </html>
