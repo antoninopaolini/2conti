@@ -922,7 +922,7 @@
             <span class="filter-pill" id="resetFilter" title="Clicca per rimuovere filtro">Filtro attivo ✕</span>
             <div class="segmented-switch" id="chartModeSwitch" role="group" aria-label="Modalità visualizzazione etichette grafico">
               <button type="button" class="active" data-mode="percent">Percentuali (%)</button>
-              <button type="button" class="absolute" data-mode="absolute">Valori Assoluti (€)</button>
+              <button type="button" data-mode="absolute">Valori Assoluti (€)</button>
             </div>
           </div>
         </div>
@@ -999,7 +999,7 @@
               <button type="button" class="btn-outline" id="refreshEtfBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="etfViewSwitch" role="group" aria-label="Vista Performance ETF">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
-                <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
+                <button type="button" data-widget-mode="chart">Grafico</button>
               </div>
             </div>
           </div>
@@ -1057,7 +1057,7 @@
               <button type="button" class="btn-outline" id="refreshBondBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="bondViewSwitch" role="group" aria-label="Vista Performance Obbligazioni">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
-                <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
+                <button type="button" data-widget-mode="chart">Grafico</button>
               </div>
             </div>
           </div>
@@ -1932,7 +1932,10 @@
             orizzonte: String(m.orizzonte || "Breve termine"),
             broker: String(m.broker || "Non specificato")
           }));
+        } else if (data.empty === true) {
+          movimenti = [];
         }
+
         const cloudHistory = data.storicoPatrimonio || data.storico || data.andamento || data.history;
         if (Array.isArray(cloudHistory)) storicoPatrimonio = cloudHistory;
         if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
@@ -1945,10 +1948,13 @@
           pensionData = { ...createEmptyPensionData(), ...data.pensionData };
         }
         const cloudShares = extractCloudEtfShares(data);
+        const inp = document.getElementById("etfSharesInput");
         if (cloudShares && cloudShares > 0) {
           customEtfShares = cloudShares;
-          const inp = document.getElementById("etfSharesInput");
           if (inp) inp.value = fmtSharesIt(customEtfShares);
+        } else if (Object.prototype.hasOwnProperty.call(data, "customEtfShares") && !data.customEtfShares) {
+          customEtfShares = null;
+          if (inp) inp.value = "";
         }
 
         saveLocalCache();
@@ -1971,7 +1977,7 @@
       }
       setSyncStatus("syncing", "Salvo...");
       try {
-        const sharesValue = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : 0;
+        const sharesValue = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : null;
         const payload = {
           key: gasApiKey,
           action: "saveAll",
@@ -3191,7 +3197,8 @@
         `"${String(m.data || "").replace(/"/g, '""')}"`,
         `"${String(m.orizzonte || "").replace(/"/g, '""')}"`
       ].join(";"));
-      const csv = [headers.join(";"), ...rows].join("\n");
+      const csv = [headers.join(";"), ...rows].join("
+");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3299,16 +3306,22 @@
       refreshAll();
     });
 
-    function commitPensionDateField() {
+    async function savePensionExplicitly() {
       const datePosEl = document.getElementById("penDataPosizione");
       if (datePosEl) pensionData.dataPosizione = datePosEl.value.trim();
-      saveState();
-      showToast("pensionToast");
+      saveLocalCache();
+      clearTimeout(cloudSaveTimer);
+      if (gasWebAppUrl) {
+        const ok = await pushToCloud();
+        if (ok) showToast("pensionToast");
+      } else {
+        showToast("pensionToast");
+      }
       refreshAll();
     }
 
-    document.getElementById("savePensionBtn").addEventListener("click", commitPensionDateField);
-    document.getElementById("penDataPosizione").addEventListener("change", commitPensionDateField);
+    document.getElementById("savePensionBtn").addEventListener("click", savePensionExplicitly);
+    document.getElementById("penDataPosizione").addEventListener("change", savePensionExplicitly);
 
     function openBrokerAppDeepLink(appKey, storeFallbackUrl) {
       const appConfigs = {
