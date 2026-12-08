@@ -709,6 +709,22 @@
     html.dark .fitd-na { background: var(--surface-alt); color: var(--muted); }
     html.dark .modal-close:hover { background: var(--border); color: var(--text); }
   </style>
+  <style>
+    .empty-banner {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -780,12 +796,12 @@
                 <span>🛡️</span>
                 <span>Previdenza</span>
               </span>
-              <span class="menu-badge">BNL</span>
+              <span class="menu-badge">Fondo</span>
             </button>
             <a href="https://www.fondopensionibnl.it/" target="_blank" rel="noopener noreferrer" class="menu-item" role="menuitem">
               <span class="menu-item-left">
                 <span class="dot" style="background:#00875a; margin-right:0;"></span>
-                <span>Fondo Pensioni BNL</span>
+                <span>Fondo Pensioni</span>
               </span>
               <span class="menu-badge">Web ↗</span>
             </a>
@@ -815,30 +831,32 @@
             </a>
 
             <div class="menu-divider"></div>
-            <div class="menu-section-label">Gestione File &amp; Dati</div>
-            <button type="button" class="menu-item" id="saveSingleHtmlBtn" role="menuitem" title="Scarica una copia HTML aggiornata con tutti i dati e le quotazioni correnti">
+            <div class="menu-section-label">Esportazione</div>
+            <button type="button" class="menu-item" id="menuExportCsvBtn" role="menuitem" title="Esporta il portafoglio corrente in formato CSV">
               <span class="menu-item-left">
-                <span>💾</span>
-                <span>Salva HTML Aggiornato</span>
+                <span>📄</span>
+                <span>Esporta CSV</span>
               </span>
-            </button>
-            <button type="button" class="menu-item danger" id="resetDefaultBtn" role="menuitem" title="Ripristina i dati originali di 2Conti">
-              <span class="menu-item-left">
-                <span>↺</span>
-                <span>Ripristina Dati Originali</span>
-              </span>
+              <span class="menu-badge">CSV</span>
             </button>
           </div>
         </div>
       </div>
     </header>
 
+    <div class="empty-banner" id="driveSetupBanner" style="display:none;">
+      <div>
+        <strong>Nessun dato precaricato nell’HTML:</strong> collega la Web App Google Apps Script per caricare i dati da Google Drive.
+      </div>
+      <button type="button" class="btn-primary" id="bannerOpenGasBtn">Configura Drive</button>
+    </div>
+
     <section id="previdenzaViewSection" style="display:none;">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="pension-header-title">LA MIA POSIZIONE PREVIDENZIALE</h2>
-            <div class="pension-header-sub">Fondo Pensioni del Personale Gruppo BNL/BNP Paribas Italia</div>
+            <h2 class="pension-header-title" id="pensionTitleHeading">LA MIA POSIZIONE PREVIDENZIALE</h2>
+            <div class="pension-header-sub" id="pensionSubHeading">Fondo Pensione Complementare</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="status-toast" id="pensionToast">✓ Posizione previdenziale salvata</span>
@@ -852,12 +870,12 @@
               <div class="pension-plain-total-label">Totale Posizione Previdenziale</div>
               <label style="font-size:0.82rem; color:var(--muted); display:inline-flex; align-items:center; gap:6px;">
                 <span>Data:</span>
-                <input type="text" id="penDataPosizione" style="width:116px; padding:5px 8px; font-size:0.85rem; font-weight:600;" />
+                <input type="text" id="penDataPosizione" placeholder="gg/mm/aaaa" style="width:116px; padding:5px 8px; font-size:0.85rem; font-weight:600;" />
               </label>
             </div>
 
             <div class="pension-plain-total-block">
-              <div class="pension-plain-total-value" id="pensionPlainTotal">184.852,66 €</div>
+              <div class="pension-plain-total-value" id="pensionPlainTotal">0,00 €</div>
             </div>
 
             <div class="table-wrap">
@@ -866,12 +884,12 @@
               </table>
             </div>
             <div class="pension-footnote">
-              <sup>(*)</sup>La voce comprende l'importo dell'eventuale TFR pregresso versato al Fondo Pensione. Tutti gli importi sono modificabili e salvabili in autonomia.
+              <sup>(*)</sup>La voce può comprendere l'importo dell'eventuale TFR pregresso versato al Fondo Pensione. Tutti gli importi sono modificabili e sincronizzabili.
             </div>
           </div>
 
           <div class="pension-chart-box">
-            <div class="pension-chart-heading" id="pensionChartHeading">Posizione al 16/11/2026</div>
+            <div class="pension-chart-heading" id="pensionChartHeading">Posizione previdenziale</div>
             <div class="pension-chart-wrap">
               <canvas id="pensionDoughnutChart"></canvas>
             </div>
@@ -897,7 +915,6 @@
     </section>
 
     <div id="portfolioMainContent">
-      <!-- 1. Torta in primo piano con swipe da sx verso destra e puntini -->
       <section class="card pie-hero-card" id="pieHeroSection">
         <div class="card-header">
           <div class="card-title" id="chartTitle">Ripartizione per Asset Class</div>
@@ -905,7 +922,7 @@
             <span class="filter-pill" id="resetFilter" title="Clicca per rimuovere filtro">Filtro attivo ✕</span>
             <div class="segmented-switch" id="chartModeSwitch" role="group" aria-label="Modalità visualizzazione etichette grafico">
               <button type="button" class="active" data-mode="percent">Percentuali (%)</button>
-              <button type="button" data-mode="absolute">Valori Assoluti (€)</button>
+              <button type="button" class="absolute" data-mode="absolute">Valori Assoluti (€)</button>
             </div>
           </div>
         </div>
@@ -928,7 +945,6 @@
         </div>
       </section>
 
-      <!-- 2. Dettaglio Portafoglio -->
       <section class="card" id="movementsSection">
         <div class="card-header">
           <div class="title-with-info">
@@ -962,7 +978,6 @@
         </div>
       </section>
 
-      <!-- 3. Performance ETF & Obbligazioni -->
       <section class="main-grid" id="perfWidgetsSection">
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
@@ -976,11 +991,11 @@
                 </span>
                 <span class="card-title">Performance ETF</span>
               </div>
-              <div id="etfSubInfo" style="font-size:0.8rem; color:var(--muted);">Borsa Italiana (SWDA) al 27/11/2026: € 127,17</div>
+              <div id="etfSubInfo" style="font-size:0.8rem; color:var(--muted);">In attesa di dati da Google Drive</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span id="etfTotGainBadge" class="neg">-€ 106,88 (-2,12%)</span>
-              <button type="button" class="btn-outline" id="autoEtfBtn" title="Aggiorna automaticamente da Borsa Italiana tramite Google Drive">⚡ Auto</button>
+              <span id="etfTotGainBadge">—</span>
+              <button type="button" class="btn-outline" id="autoEtfBtn" title="Aggiorna automaticamente tramite Google Drive">⚡ Auto</button>
               <button type="button" class="btn-outline" id="refreshEtfBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="etfViewSwitch" role="group" aria-label="Vista Performance ETF">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
@@ -1010,10 +1025,10 @@
             <div id="etfPerfFooter" style="margin-top:12px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"></div>
             <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:0.82rem; color:var(--muted);">
               <label style="display:inline-flex; align-items:center; gap:6px;">
-                <span>N. Quote SWDA:</span>
-                <input type="text" inputmode="decimal" id="etfSharesInput" value="38,787091" placeholder="es. 38,787091" style="width:125px; padding:4px 8px; font-size:0.84rem;" />
+                <span>N. Quote ETF:</span>
+                <input type="text" inputmode="decimal" id="etfSharesInput" value="" placeholder="es. 38,787091" style="width:125px; padding:4px 8px; font-size:0.84rem;" />
               </label>
-              <span id="etfNoteText">PMC implicito: <strong>€ 129,93</strong></span>
+              <span id="etfNoteText"></span>
             </div>
           </div>
 
@@ -1034,11 +1049,11 @@
                 </span>
                 <span class="card-title">Performance Obbligazioni</span>
               </div>
-              <div id="bondSubInfo" style="font-size:0.8rem; color:var(--muted);">Quotazioni corso secco MOT al 27/11/2026</div>
+              <div id="bondSubInfo" style="font-size:0.8rem; color:var(--muted);">In attesa di dati da Google Drive</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="pos" id="bondTotGainBadge">+€ 91,00 (+0,61%)</span>
-              <button type="button" class="btn-outline" id="autoBondBtn" title="Aggiorna automaticamente da Borsa Italiana tramite Google Drive">⚡ Auto</button>
+              <span id="bondTotGainBadge">—</span>
+              <button type="button" class="btn-outline" id="autoBondBtn" title="Aggiorna automaticamente tramite Google Drive">⚡ Auto</button>
               <button type="button" class="btn-outline" id="refreshBondBtn" title="Applica e ricalcola le quotazioni inserite">↻ Aggiorna</button>
               <div class="segmented-switch" id="bondViewSwitch" role="group" aria-label="Vista Performance Obbligazioni">
                 <button type="button" class="active" data-widget-mode="table">Tabella</button>
@@ -1074,7 +1089,6 @@
         </div>
       </section>
 
-      <!-- 4. Confronto con Target -->
       <section class="card" id="targetSummarySection">
         <div class="card-header">
           <div class="card-title-group">
@@ -1100,7 +1114,6 @@
         <div id="targetWarning" style="margin-top:10px; font-size:0.82rem; color:var(--amber); font-weight:600; display:none;"></div>
       </section>
 
-      <!-- 5. Ripartizione per Broker / Banca -->
       <section class="card" id="brokerWidgetSection">
         <div class="card-header">
           <div>
@@ -1111,7 +1124,7 @@
             <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">Concentrazione per intermediario, composizione interna e monitoraggio soglia tutela depositi (€ 100.000 per banca)</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="brokerCountBadge" style="font-size:0.8rem; font-weight:600; background:#eff6ff; color:var(--primary); padding:4px 10px; border-radius:999px;">3 intermediari attivi</span>
+            <span id="brokerCountBadge" style="font-size:0.8rem; font-weight:600; background:#eff6ff; color:var(--primary); padding:4px 10px; border-radius:999px;">0 intermediari attivi</span>
             <div class="segmented-switch" id="brokerViewSwitch" role="group" aria-label="Vista Ripartizione Broker">
               <button type="button" class="active" data-widget-mode="table">Tabella</button>
               <button type="button" class="chart" data-widget-mode="chart">Grafico</button>
@@ -1148,7 +1161,6 @@
         </div>
       </section>
 
-      <!-- 6. Andamento Patrimonio Storico (senza sottotitolo) -->
       <section class="card" id="historyTrendSection">
         <div class="card-header">
           <div class="card-title-group">
@@ -1172,23 +1184,22 @@
         </div>
       </section>
 
-      <!-- 7. Aggiungi Nuova Voce -->
       <section class="card" id="addAssetSection">
         <div class="card-header">
           <div class="card-title-group">
             <span class="widget-icon" aria-hidden="true">➕</span>
             <span class="card-title">Aggiungi Nuova Voce al Portafoglio</span>
           </div>
-          <span class="status-toast" id="addToast">✓ Voce aggiunta e grafici aggiornati!</span>
+          <span class="status-toast" id="addToast">✓ Voce aggiunta e sincronizzata!</span>
         </div>
         <form id="addAssetForm" class="form-grid">
           <div class="form-group" style="grid-column: span 2;">
             <label for="newNome">Nome Strumento *</label>
-            <input type="text" id="newNome" placeholder="es. ETF S&P 500 o BTP Più" required />
+            <input type="text" id="newNome" placeholder="es. ETF World o BTP" required />
           </div>
           <div class="form-group">
             <label for="newBroker">Broker / Banca *</label>
-            <input type="text" id="newBroker" list="brokerSuggestions" placeholder="es. BNL, Scalable Capital, BBVA" value="BNL" required />
+            <input type="text" id="newBroker" list="brokerSuggestions" placeholder="es. BNL, Scalable Capital, BBVA" required />
             <datalist id="brokerSuggestions">
               <option value="BNL"></option>
               <option value="Scalable Capital"></option>
@@ -1225,7 +1236,7 @@
           </div>
           <div class="form-group">
             <label for="newIsin">ISIN (opzionale)</label>
-            <input type="text" id="newIsin" placeholder="es. IE00B5BMR087" />
+            <input type="text" id="newIsin" placeholder="es. IE00B4L5Y983" />
           </div>
           <div class="form-group">
             <label for="newData">Data Investimento</label>
@@ -1244,7 +1255,7 @@
       <div class="modal-header">
         <div>
           <h2 id="gasModalTitle">Connessione Database Google Drive</h2>
-          <p>Collega la Web App Google Apps Script per sincronizzare <strong>2Conti</strong> da qualsiasi dispositivo</p>
+          <p>Collega la Web App Google Apps Script per caricare e sincronizzare <strong>2Conti</strong> da Drive</p>
         </div>
         <button type="button" class="modal-close" id="closeGasModalBtn" aria-label="Chiudi finestra">✕</button>
       </div>
@@ -1255,15 +1266,15 @@
         </div>
         <div class="form-group">
           <label for="gasKeyInput">Chiave API di sicurezza</label>
-          <input type="text" id="gasKeyInput" value="2conti_197319832007" />
+          <input type="password" id="gasKeyInput" placeholder="Inserisci la chiave configurata in Apps Script" />
         </div>
         <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:6px;">
           <button type="button" class="btn-outline" id="pullFromCloudBtn">Carica da Drive</button>
-          <button type="button" class="btn-outline" id="pushToCloudBtn">Sovrascrivi Drive con dati locali</button>
+          <button type="button" class="btn-outline" id="pushToCloudBtn">Salva su Drive</button>
           <button type="button" class="btn-primary" id="saveGasConfigBtn">Salva e Sincronizza</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted);">
-          Nota: Una volta salvato l'URL, puoi anche cliccare su <strong>Salva HTML Aggiornato</strong> nel menu in alto a destra per incorporare permanentemente l'URL nel file su GitHub e non doverlo reinserire su altri dispositivi.
+          L’URL e la chiave vengono salvati in <code>localStorage</code> su questo dispositivo e non sono inclusi nel sorgente HTML.
         </p>
       </div>
     </div>
@@ -1274,7 +1285,7 @@
       <div class="modal-header">
         <div>
           <h2 id="costModalTitle">Riepilogo Costi e Fiscalità per Micro Asset-Class</h2>
-          <p>Parametri dal foglio <strong>Costi Micro Asset-Class</strong> di 2Conti.xls e stima impatto annuo sul portafoglio attuale</p>
+          <p>Parametri standard per Micro Asset-Class e stima impatto annuo sul portafoglio attuale</p>
         </div>
         <button type="button" class="modal-close" id="closeCostModalBtn" aria-label="Chiudi finestra">✕</button>
       </div>
@@ -1299,28 +1310,24 @@
 
       <div class="cost-summary-strip" id="costSummaryStrip"></div>
       <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
-        * Il costo annuo stimato comprende bollo (0,20% annuo o € 34,20 fisso su c/c se giacenza &gt; € 5.000,00), commissioni di gestione (TER) e spese di tenuta conto calcolati sugli importi attualmente inseriti in portafoglio. La ritenuta fiscale (12,50% titoli di Stato, 26,00% altri strumenti) si applica solo sulle plusvalenze/cedole realizzate.
+        * Il costo annuo stimato comprende bollo (0,20% annuo o € 34,20 fisso su c/c se giacenza &gt; € 5.000,00), commissioni di gestione (TER) e spese di tenuta conto calcolati sugli importi attualmente caricati da Drive.
       </p>
     </div>
   </div>
 
   <script>
-    const RAW_INITIAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(/<\/script>/gi, "<\\/script>");
-
     if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") {
       Chart.register(ChartDataLabels);
     }
 
-    const STORAGE_KEY = "portafoglio_2conti_v3";
-    const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg";
+    const STORAGE_KEY = "portafoglio_2conti_drive_cache_v1";
+    const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg_v1";
     const THEME_STORAGE_KEY = "portafoglio_2conti_dark_mode";
+
     let isPrivacyMode = true;
     let isDarkMode = false;
-    const DEFAULT_GAS_WEBAPP_URL = "";
-    const DEFAULT_GAS_API_KEY = "2conti_197319832007";
-
-    let gasWebAppUrl = DEFAULT_GAS_WEBAPP_URL;
-    let gasApiKey = DEFAULT_GAS_API_KEY;
+    let gasWebAppUrl = "";
+    let gasApiKey = "";
     let cloudSaveTimer = null;
 
     const PIE_VIEWS_ORDER = [
@@ -1387,46 +1394,29 @@
       "#10b981", "#f97316", "#6366f1", "#14b8a6", "#eab308", "#ef4444"
     ];
 
-    const DEFAULT_MOVIMENTI = [
-      { id: 1, nome: "CD BNL Safe 6m - Maggio 2027", importo: 22000.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito vincolato", data: "09/11/2026", orizzonte: "Breve termine", broker: "BNL" },
-      { id: 2, nome: "CD BNL Safe 3m - Gennaio 2027", importo: 14000.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito vincolato", data: "02/10/2026", orizzonte: "Breve termine", broker: "BNL" },
-      { id: 3, nome: "BTP Italia SI Giugno 2031", importo: 10000.00, isin: "IT0005713547", macro: "Obbligazionario", micro: "BTP", data: "23/06/2026", orizzonte: "Medio termine", broker: "BNL" },
-      { id: 4, nome: "iShares Core MSCI World (Acc)", importo: 5039.43, isin: "IE00B4L5Y983", macro: "Azionariato", micro: "ETF", data: "01/11/2026", orizzonte: "Lungo termine", broker: "Scalable Capital" },
-      { id: 5, nome: "BTP Valore Ottobre 2031", importo: 5000.00, isin: "IT0005735201", macro: "Obbligazionario", micro: "BTP", data: "27/10/2026", orizzonte: "Medio termine", broker: "BNL" },
-      { id: 6, nome: "Conto Corrente BNL", importo: 4736.87, isin: "N/A", macro: "Liquidità Libera", micro: "Conto corrente", data: "24/11/2026", orizzonte: "Breve termine", broker: "BNL" },
-      { id: 7, nome: "Conto Deposito BBVA", importo: 2500.00, isin: "N/A", macro: "Liquidità Remunerata", micro: "Conto deposito non vincolato", data: "24/11/2026", orizzonte: "Breve termine", broker: "BBVA" }
-    ];
-
-    const DEFAULT_STORICO_PATRIMONIO = [];
-
-    const DEFAULT_MARKET_QUOTES = {
-      "IT0005713547": { price: 100.07, date: "27/11/2026", type: "bond" },
-      "IT0005735201": { price: 101.68, date: "27/11/2026", type: "bond" },
-      "IE00B4L5Y983": { price: 127.17, date: "27/11/2026", type: "etf" }
-    };
-
-    const DEFAULT_ETF_SHARES = 38.787091;
-
-    const DEFAULT_PENSION_DATA = {
-      fondo: "Fondo Pensioni del Personale Gruppo BNL/BNP Paribas Italia",
-      sito: "https://www.fondopensionibnl.it/",
-      dataPosizione: "16/11/2026",
-      tfr: 67480.05,
-      aderente: 17813.70,
-      azienda: 46727.18,
-      trasferimenti: 27964.65,
-      anticipiErogati: -17014.00,
-      riscatti: 0.00,
-      rateRita: 0.00,
-      rendimento: 41881.08
-    };
+    function createEmptyPensionData() {
+      return {
+        fondo: "Fondo Pensione Complementare",
+        dataPosizione: "",
+        tfr: 0,
+        aderente: 0,
+        azienda: 0,
+        trasferimenti: 0,
+        anticipiErogati: 0,
+        riscatti: 0,
+        rateRita: 0,
+        rendimento: 0
+      };
+    }
 
     let movimenti = [];
     let storicoPatrimonio = [];
     let targets = { ...DEFAULT_TARGETS };
-    let MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
-    let customEtfShares = DEFAULT_ETF_SHARES;
-    let pensionData = { ...DEFAULT_PENSION_DATA };
+    let MARKET_QUOTES_BY_ISIN = {};
+    let customEtfShares = null;
+    let pensionData = createEmptyPensionData();
+    let hasLoadedFromDrive = false;
+
     let currentView = "assetClass";
     let chartValueMode = "percent";
     let activeFilter = null;
@@ -1493,9 +1483,7 @@
           ? "Privacy attiva: clicca per mostrare gli importi"
           : "Privacy disattivata: clicca per nascondere gli importi";
       }
-      if (iconEl) {
-        iconEl.textContent = isPrivacyMode ? "🙈" : "👁️";
-      }
+      if (iconEl) iconEl.textContent = isPrivacyMode ? "🙈" : "👁️";
       const sharesInput = document.getElementById("etfSharesInput");
       if (sharesInput) {
         sharesInput.type = isPrivacyMode ? "password" : "text";
@@ -1647,37 +1635,6 @@
       return rows;
     }
 
-    function buildFallbackHistoryFromCurrentPortfolio() {
-      const currentTotals = {
-        "Liquidità Remunerata": 0,
-        "Obbligazionario": 0,
-        "Azionariato": 0,
-        "Liquidità Libera": 0
-      };
-      movimenti.forEach(m => {
-        if (currentTotals[m.macro] !== undefined) currentTotals[m.macro] += Number(m.importo) || 0;
-      });
-      const steps = [
-        { labelDate: new Date(2025, 11, 15), factor: 0.72 },
-        { labelDate: new Date(2026, 1, 15), factor: 0.78 },
-        { labelDate: new Date(2026, 3, 15), factor: 0.84 },
-        { labelDate: new Date(2026, 5, 15), factor: 0.89 },
-        { labelDate: new Date(2026, 7, 15), factor: 0.93 },
-        { labelDate: new Date(2026, 9, 15), factor: 0.97 },
-        { labelDate: new Date(2026, 10, 27), factor: 1.00 }
-      ];
-      return steps.map(st => {
-        const macros = {};
-        let tot = 0;
-        MACRO_ORDER.forEach(k => {
-          const val = Number((currentTotals[k] * st.factor).toFixed(2));
-          macros[k] = val;
-          tot += val;
-        });
-        return { date: st.labelDate, totale: Number(tot.toFixed(2)), macros };
-      });
-    }
-
     function getWeekKey(dt) {
       const copy = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
       const dayNum = copy.getDay() || 7;
@@ -1692,11 +1649,6 @@
 
     function buildAggregatedHistorySeries(granularity) {
       let sourceRows = normalizeHistoricalRows(storicoPatrimonio);
-      let isDemoSeries = false;
-      if (sourceRows.length === 0) {
-        sourceRows = buildFallbackHistoryFromCurrentPortfolio();
-        isDemoSeries = true;
-      }
       if (granularity === "ytd") {
         const currentYear = new Date().getFullYear();
         const ytdRows = sourceRows.filter(r => r.date.getFullYear() === currentYear);
@@ -1730,8 +1682,7 @@
         macros: MACRO_ORDER.reduce((acc, k) => {
           acc[k] = points.map(p => p.macros[k] || 0);
           return acc;
-        }, {}),
-        isDemoSeries
+        }, {})
       };
     }
 
@@ -1844,29 +1795,17 @@
       else orizzonteSelect.value = "Breve termine";
     }
 
-    function inferBrokerFromDefault(item) {
-      const defaultMatch = DEFAULT_MOVIMENTI.find(d => d.id === item.id || d.nome === item.nome);
-      if (defaultMatch && defaultMatch.broker) return defaultMatch.broker;
-      const nameLower = (item.nome || "").toLowerCase();
-      if (nameLower.includes("bnl")) return "BNL";
-      if (nameLower.includes("bbva")) return "BBVA";
-      if (nameLower.includes("msci") || nameLower.includes("swda") || nameLower.includes("etf")) return "Scalable Capital";
-      return "Non specificato";
-    }
-
     function loadGasConfig() {
       try {
         const cfg = JSON.parse(localStorage.getItem(GAS_CONFIG_KEY));
-        if (cfg && cfg.url) gasWebAppUrl = cfg.url.trim();
-        if (cfg && cfg.key) gasApiKey = cfg.key.trim();
+        if (cfg && cfg.url) gasWebAppUrl = String(cfg.url).trim();
+        if (cfg && cfg.key) gasApiKey = String(cfg.key).trim();
       } catch (e) {}
-      if (!gasWebAppUrl && DEFAULT_GAS_WEBAPP_URL) gasWebAppUrl = DEFAULT_GAS_WEBAPP_URL;
-      if (!gasApiKey && DEFAULT_GAS_API_KEY) gasApiKey = DEFAULT_GAS_API_KEY;
     }
 
     function saveGasConfig(url, key) {
       gasWebAppUrl = (url || "").trim();
-      gasApiKey = (key || DEFAULT_GAS_API_KEY).trim();
+      gasApiKey = (key || "").trim();
       try {
         localStorage.setItem(GAS_CONFIG_KEY, JSON.stringify({ url: gasWebAppUrl, key: gasApiKey }));
       } catch (e) {}
@@ -1889,6 +1828,12 @@
       }
     }
 
+    function updateDriveBanner() {
+      const banner = document.getElementById("driveSetupBanner");
+      if (!banner) return;
+      banner.style.display = (!gasWebAppUrl && !hasLoadedFromDrive && movimenti.length === 0) ? "flex" : "none";
+    }
+
     function saveLocalCache() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1897,52 +1842,43 @@
           targets,
           customEtfShares,
           marketQuotes: MARKET_QUOTES_BY_ISIN,
-          pensionData
+          pensionData,
+          hasLoadedFromDrive
         }));
       } catch (e) {}
     }
 
     function loadState() {
       loadGasConfig();
+      movimenti = [];
+      storicoPatrimonio = [];
+      targets = { ...DEFAULT_TARGETS };
+      MARKET_QUOTES_BY_ISIN = {};
+      customEtfShares = null;
+      pensionData = createEmptyPensionData();
+      hasLoadedFromDrive = false;
+
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && Array.isArray(saved.movimenti) && saved.targets) {
-          movimenti = saved.movimenti.map(m => ({
-            ...m,
-            broker: (m.broker && m.broker !== "Non specificato") ? m.broker : inferBrokerFromDefault(m)
-          }));
-          storicoPatrimonio = Array.isArray(saved.storicoPatrimonio)
-            ? saved.storicoPatrimonio
-            : JSON.parse(JSON.stringify(DEFAULT_STORICO_PATRIMONIO));
-          targets = { ...DEFAULT_TARGETS, ...saved.targets };
-          if (saved.customEtfShares === null) {
-            customEtfShares = null;
-          } else if (typeof saved.customEtfShares === "number" && saved.customEtfShares > 0) {
+        if (saved && typeof saved === "object") {
+          if (Array.isArray(saved.movimenti)) movimenti = saved.movimenti;
+          if (Array.isArray(saved.storicoPatrimonio)) storicoPatrimonio = saved.storicoPatrimonio;
+          if (saved.targets && typeof saved.targets === "object") targets = { ...DEFAULT_TARGETS, ...saved.targets };
+          if (typeof saved.customEtfShares === "number" && saved.customEtfShares > 0) {
             customEtfShares = saved.customEtfShares;
           } else if (saved.customEtfShares) {
-            const parsedSavedShares = parseItalianNumber(saved.customEtfShares);
-            customEtfShares = parsedSavedShares > 0 ? parsedSavedShares : DEFAULT_ETF_SHARES;
-          } else {
-            customEtfShares = DEFAULT_ETF_SHARES;
+            const p = parseItalianNumber(saved.customEtfShares);
+            customEtfShares = p > 0 ? p : null;
           }
           if (saved.marketQuotes && typeof saved.marketQuotes === "object") {
-            MARKET_QUOTES_BY_ISIN = {
-              ...DEFAULT_MARKET_QUOTES,
-              ...normalizeQuotesMap(saved.marketQuotes)
-            };
+            MARKET_QUOTES_BY_ISIN = normalizeQuotesMap(saved.marketQuotes);
           }
           if (saved.pensionData && typeof saved.pensionData === "object") {
-            pensionData = { ...DEFAULT_PENSION_DATA, ...saved.pensionData };
+            pensionData = { ...createEmptyPensionData(), ...saved.pensionData };
           }
-          return;
+          hasLoadedFromDrive = Boolean(saved.hasLoadedFromDrive || movimenti.length > 0);
         }
       } catch (e) {}
-      movimenti = JSON.parse(JSON.stringify(DEFAULT_MOVIMENTI));
-      storicoPatrimonio = JSON.parse(JSON.stringify(DEFAULT_STORICO_PATRIMONIO));
-      targets = { ...DEFAULT_TARGETS };
-      customEtfShares = DEFAULT_ETF_SHARES;
-      MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
-      pensionData = { ...DEFAULT_PENSION_DATA };
     }
 
     function extractCloudEtfShares(data) {
@@ -1969,22 +1905,22 @@
     async function fetchFromCloud() {
       if (!gasWebAppUrl) {
         setSyncStatus("", "Configura");
+        updateDriveBanner();
         return false;
       }
       setSyncStatus("syncing", "Sync...");
       try {
         const sep = gasWebAppUrl.includes("?") ? "&" : "?";
-        const url = `${gasWebAppUrl}${sep}key=${encodeURIComponent(gasApiKey)}&t=${Date.now()}`;
+        const keyParam = gasApiKey ? `key=${encodeURIComponent(gasApiKey)}&` : "";
+        const url = `${gasWebAppUrl}${sep}${keyParam}t=${Date.now()}`;
         const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
         if (!data || data.status !== "ok") {
           throw new Error(data && data.message ? data.message : "Errore risposta Drive");
         }
-        if (data.empty) {
-          await pushToCloud();
-          return true;
-        }
-        if (Array.isArray(data.movimenti) && data.movimenti.length > 0) {
+        hasLoadedFromDrive = true;
+
+        if (Array.isArray(data.movimenti)) {
           movimenti = data.movimenti.map((m, i) => ({
             id: Number(m.id) || (i + 1),
             nome: String(m.nome || ""),
@@ -2002,14 +1938,11 @@
         if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
           targets = { ...DEFAULT_TARGETS, ...data.targets };
         }
-        if (data.marketQuotes && typeof data.marketQuotes === "object" && Object.keys(data.marketQuotes).length > 0) {
-          MARKET_QUOTES_BY_ISIN = {
-            ...DEFAULT_MARKET_QUOTES,
-            ...normalizeQuotesMap(data.marketQuotes, data.quotesDate || data.updatedAt)
-          };
+        if (data.marketQuotes && typeof data.marketQuotes === "object") {
+          MARKET_QUOTES_BY_ISIN = normalizeQuotesMap(data.marketQuotes, data.quotesDate || data.updatedAt);
         }
         if (data.pensionData && typeof data.pensionData === "object") {
-          pensionData = { ...DEFAULT_PENSION_DATA, ...data.pensionData };
+          pensionData = { ...createEmptyPensionData(), ...data.pensionData };
         }
         const cloudShares = extractCloudEtfShares(data);
         if (cloudShares && cloudShares > 0) {
@@ -2017,6 +1950,7 @@
           const inp = document.getElementById("etfSharesInput");
           if (inp) inp.value = fmtSharesIt(customEtfShares);
         }
+
         saveLocalCache();
         refreshAll();
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
@@ -2032,6 +1966,7 @@
     async function pushToCloud() {
       if (!gasWebAppUrl) {
         setSyncStatus("", "Configura");
+        updateDriveBanner();
         return false;
       }
       setSyncStatus("syncing", "Salvo...");
@@ -2046,7 +1981,6 @@
           marketQuotes: MARKET_QUOTES_BY_ISIN,
           customEtfShares: sharesValue,
           etfShares: sharesValue,
-          swdaShares: sharesValue,
           pensionData
         };
         const res = await fetch(gasWebAppUrl, {
@@ -2059,6 +1993,8 @@
         if (!data || data.status !== "ok") {
           throw new Error(data && data.message ? data.message : "Errore salvataggio Drive");
         }
+        hasLoadedFromDrive = true;
+        saveLocalCache();
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
         setSyncStatus("ok", `OK ${nowTime}`);
         return true;
@@ -2123,9 +2059,7 @@
     function updatePieDotsUI() {
       const activeMeta = PIE_VIEWS_ORDER.find(v => v.key === currentView) || PIE_VIEWS_ORDER[0];
       const labelEl = document.getElementById("pieCurrentViewLabel");
-      if (labelEl) {
-        labelEl.textContent = activeMeta.label;
-      }
+      if (labelEl) labelEl.textContent = activeMeta.label;
       document.querySelectorAll("#pieDotsContainer .pie-dot-btn").forEach(btn => {
         const isAct = btn.dataset.view === currentView;
         btn.classList.toggle("active", isAct);
@@ -2166,8 +2100,11 @@
       const rendPct = versamentiNetti > 0 ? (rend / versamentiNetti) * 100 : 0;
       const combinedTotal = portfolioTotal + totalPen;
 
+      document.getElementById("pensionSubHeading").textContent = pensionData.fondo || "Fondo Pensione Complementare";
       document.getElementById("pensionPlainTotal").innerHTML = maskHtml(fmtValEurSuffix(totalPen));
-      document.getElementById("pensionChartHeading").textContent = `Posizione al ${pensionData.dataPosizione || "16/11/2026"}`;
+      document.getElementById("pensionChartHeading").textContent = pensionData.dataPosizione
+        ? `Posizione al ${pensionData.dataPosizione}`
+        : "Composizione Posizione";
       const datePosEl = document.getElementById("penDataPosizione");
       if (datePosEl) datePosEl.value = pensionData.dataPosizione || "";
 
@@ -2215,7 +2152,7 @@
         : `<span class="${rend >= 0 ? "pos" : "neg"}">${rSign}${fmtEur(rend)}</span>`;
       document.getElementById("penNetGainPctNote").textContent = versamentiNetti > 0
         ? `Rendimento su versamenti netti: ${rSign}${rendPct.toFixed(2).replace(".", ",")}%`
-        : "Aggiorna i valori per calcolare la percentuale";
+        : "Carica o aggiorna i valori per calcolare la percentuale";
       document.getElementById("penPortfolioRef").innerHTML = maskHtml(fmtEur(portfolioTotal));
       document.getElementById("penCombinedTotalVal").innerHTML = maskHtml(fmtEur(combinedTotal));
 
@@ -2433,6 +2370,11 @@
         pill.classList.remove("visible");
       }
 
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">Nessuna voce presente. Collega Google Drive o aggiungi una voce qui sotto.</td></tr>`;
+        return;
+      }
+
       const knownBrokers = [...new Set(["BNL", "Scalable Capital", "BBVA", "Directa", "Fineco", "Revolut", ...movimenti.map(x => x.broker).filter(Boolean)])];
 
       tbody.innerHTML = filtered.map(m => {
@@ -2576,16 +2518,14 @@
         datasets = [{ data: primaryValues, backgroundColor: colors, borderColor: theme.border, borderWidth: 2, hoverOffset: 10 }];
       }
 
-      let centerTopLabel = "Totale Investito";
-      let centerMainText = fmtEur(total);
-      let centerSubText = "";
+      let centerMainText = total > 0 ? fmtEur(total) : "0,00 €";
+      let centerSubText = total > 0 ? "" : "In attesa dati";
 
       if (activeFilter) {
         const selectedIdx = labels.indexOf(activeFilter);
         if (selectedIdx >= 0) {
           const sliceVal = primaryValues[selectedIdx] || 0;
           const slicePct = total > 0 ? (sliceVal / total) * 100 : 0;
-          centerTopLabel = activeFilter;
           centerMainText = fmtEur(sliceVal);
           centerSubText = `${fmtPct(slicePct)} del totale`;
         }
@@ -2609,7 +2549,7 @@
             }
           },
           plugins: {
-            doughnutCenterText: { topLabel: centerTopLabel, mainText: centerMainText, subText: centerSubText },
+            doughnutCenterText: { mainText: centerMainText, subText: centerSubText },
             datalabels: {
               display: hasDatalabels,
               color: "#ffffff",
@@ -2711,7 +2651,7 @@
       const statusId = scope === "bond" ? "bondRefreshStatus" : "etfRefreshStatus";
       const el = document.getElementById(statusId);
       if (el) {
-        el.textContent = "⏳ Aggiornamento da Borsa Italiana...";
+        el.textContent = "⏳ Aggiornamento da Google Drive...";
         el.style.color = "var(--primary)";
         el.classList.add("show");
       }
@@ -2734,8 +2674,6 @@
 
         const todayStr = new Date().toLocaleDateString("it-IT");
         const rawQuotesObj = data.marketQuotes || data.quotes || null;
-        let hasAnyQuoteUpdate = false;
-
         if (rawQuotesObj && typeof rawQuotesObj === "object") {
           const normalizedIncoming = normalizeQuotesMap(rawQuotesObj, data.quotesDate || data.updatedAt || todayStr);
           Object.entries(normalizedIncoming).forEach(([isin, newQuote]) => {
@@ -2746,7 +2684,6 @@
               ...newQuote,
               date: newQuote.date || (priceChanged ? todayStr : (prevQuote.date || todayStr))
             };
-            if (priceChanged) hasAnyQuoteUpdate = true;
           });
         }
 
@@ -2759,30 +2696,7 @@
 
         saveLocalCache();
         renderPerformanceWidgets();
-
-        const updatedArr = Array.isArray(data.updated) ? data.updated : [];
-        const skippedArr = Array.isArray(data.skipped) ? data.skipped : [];
-        const updatedCount = updatedArr.length;
-        const skippedCount = skippedArr.length;
-
-        if (el) {
-          if (updatedCount > 0 && skippedCount === 0) {
-            el.textContent = `✓ Aggiornate ${updatedCount} quotazioni`;
-            el.style.color = "var(--green)";
-          } else if (updatedCount > 0) {
-            el.textContent = `✓ Aggiornate ${updatedCount} (${skippedCount} invariate)`;
-            el.style.color = "var(--amber)";
-          } else if (hasAnyQuoteUpdate || rawQuotesObj) {
-            el.textContent = "✓ Quotazioni sincronizzate";
-            el.style.color = "var(--green)";
-          } else {
-            el.textContent = "ℹ Valori invariati (nessuna nuova lettura)";
-            el.style.color = "var(--muted)";
-          }
-          el.classList.add("show");
-          clearTimeout(el._timer);
-          el._timer = setTimeout(() => el.classList.remove("show"), 4000);
-        }
+        showRefreshStatus(scope, true, "✓ Quotazioni aggiornate");
       } catch (err) {
         console.error("Errore fetchAutoQuotesFromCloud:", err);
         showRefreshStatus(scope, false, "✕ Errore aggiornamento automatico");
@@ -2885,50 +2799,61 @@
 
       let totEtfInv = 0, totEtfMkt = 0;
       const etfChartLabels = [], etfChartInv = [], etfChartMkt = [];
-      let latestEtfPrice = 127.17, latestEtfDate = "27/11/2026";
+      let latestEtfPrice = 0, latestEtfDate = "";
 
-      etfBody.innerHTML = etfs.map(e => {
-        const cleanIsin = String(e.isin || "").trim().toUpperCase();
-        const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 127.17, date: "27/11/2026" };
-        latestEtfPrice = Number(q.price) || 127.17;
-        latestEtfDate = q.date || "27/11/2026";
-        const inv = Number(e.importo) || 0;
-        const hasShares = typeof customEtfShares === "number" && customEtfShares > 0;
-        const mktVal = hasShares ? customEtfShares * latestEtfPrice : 0;
+      if (etfs.length === 0) {
+        etfBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:14px;">Nessun ETF caricato</td></tr>`;
+        etfSubInfo.textContent = "Nessun ETF presente nei dati caricati";
+        etfBadge.textContent = "—";
+        etfBadge.className = "";
+        etfFooter.innerHTML = "";
+        etfNoteText.innerHTML = "";
+      } else {
+        etfBody.innerHTML = etfs.map(e => {
+          const cleanIsin = String(e.isin || "").trim().toUpperCase();
+          const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 0, date: "" };
+          const unitPrice = Number(q.price) || 0;
+          if (unitPrice > 0) latestEtfPrice = unitPrice;
+          if (q.date) latestEtfDate = q.date;
 
-        totEtfInv += inv;
-        totEtfMkt += mktVal;
-        etfChartLabels.push(e.nome.replace(" (Acc)", ""));
-        etfChartInv.push(inv);
-        etfChartMkt.push(mktVal);
+          const inv = Number(e.importo) || 0;
+          const hasShares = typeof customEtfShares === "number" && customEtfShares > 0;
+          const mktVal = (hasShares && unitPrice > 0) ? customEtfShares * unitPrice : 0;
 
-        const priceInputHtml = `
-          <span class="inline-amount-wrap">
-            <span style="color:var(--muted); font-weight:600;">€</span>
-            <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${escapeHtml(cleanIsin)}" value="${fmtNumIt(latestEtfPrice)}" title="Modifica prezzo di mercato" />
-          </span>
-        `;
+          totEtfInv += inv;
+          if (hasShares && unitPrice > 0) totEtfMkt += mktVal;
+          etfChartLabels.push(e.nome.replace(" (Acc)", ""));
+          etfChartInv.push(inv);
+          etfChartMkt.push(mktVal);
 
-        if (hasShares) {
-          const diff = mktVal - inv;
-          const pct = inv > 0 ? (diff / inv) * 100 : 0;
-          const sign = diff > 0.005 ? "+" : "";
-          const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
-          const sharesLabel = isPrivacyMode ? "•••• quote" : `${fmtSharesIt(customEtfShares)} quote`;
-          const perfLabel = isPrivacyMode
-            ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
-            : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
-
-          return `
-            <tr>
-              <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code> • ${sharesLabel}</div></td>
-              <td class="num">${priceInputHtml}</td>
-              <td class="num">${maskHtml(fmtEur(inv))}</td>
-              <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
-              <td class="num ${cls}">${perfLabel}</td>
-            </tr>
+          const priceInputHtml = `
+            <span class="inline-amount-wrap">
+              <span style="color:var(--muted); font-weight:600;">€</span>
+              <input type="text" inputmode="decimal" class="inline-quote" data-scope="etf" data-isin="${escapeHtml(cleanIsin)}" value="${unitPrice > 0 ? fmtNumIt(unitPrice) : ""}" placeholder="0,00" title="Modifica prezzo di mercato" />
+            </span>
           `;
-        } else {
+
+          if (hasShares && unitPrice > 0) {
+            const diff = mktVal - inv;
+            const pct = inv > 0 ? (diff / inv) * 100 : 0;
+            const sign = diff > 0.005 ? "+" : "";
+            const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
+            const sharesLabel = isPrivacyMode ? "•••• quote" : `${fmtSharesIt(customEtfShares)} quote`;
+            const perfLabel = isPrivacyMode
+              ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
+              : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code> • ${sharesLabel}</div></td>
+                <td class="num">${priceInputHtml}</td>
+                <td class="num">${maskHtml(fmtEur(inv))}</td>
+                <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
+                <td class="num ${cls}">${perfLabel}</td>
+              </tr>
+            `;
+          }
+
           return `
             <tr>
               <td><strong>${escapeHtml(e.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
@@ -2938,35 +2863,34 @@
               <td class="num" style="color:var(--muted);">—</td>
             </tr>
           `;
+        }).join("");
+
+        etfSubInfo.textContent = latestEtfPrice > 0
+          ? `Ultima quotazione${latestEtfDate ? ` al ${latestEtfDate}` : ""}: € ${fmtNumIt(latestEtfPrice)} (modificabile)`
+          : "Inserisci o sincronizza il prezzo di mercato";
+
+        if (typeof customEtfShares === "number" && customEtfShares > 0 && totEtfMkt > 0) {
+          const totEtfDiff = totEtfMkt - totEtfInv;
+          const totEtfPct = totEtfInv > 0 ? (totEtfDiff / totEtfInv) * 100 : 0;
+          const eSign = totEtfDiff > 0.005 ? "+" : "";
+          const eCls = totEtfDiff > 0.005 ? "pos" : (totEtfDiff < -0.005 ? "neg" : "");
+          etfBadge.textContent = isPrivacyMode
+            ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`
+            : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`;
+          etfBadge.className = eCls;
+
+          const pmc = totEtfInv / customEtfShares;
+          etfFooter.innerHTML = `
+            <span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totEtfMkt))}</strong></span>
+            <span>Plus/Minusvalenza: <strong class="${eCls}">${isPrivacyMode ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)` : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
+          `;
+          etfNoteText.innerHTML = `PMC implicito: <strong>${isPrivacyMode ? "€ ••••••" : `€ ${fmtNumIt(pmc)}`}</strong>`;
+        } else {
+          etfBadge.textContent = "—";
+          etfBadge.className = "";
+          etfFooter.innerHTML = `<span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong></span>`;
+          etfNoteText.innerHTML = "";
         }
-      }).join("");
-
-      etfSubInfo.textContent = `Borsa Italiana (SWDA) al ${latestEtfDate}: € ${fmtNumIt(latestEtfPrice)} (prezzo modificabile)`;
-
-      if (typeof customEtfShares === "number" && customEtfShares > 0) {
-        const totEtfDiff = totEtfMkt - totEtfInv;
-        const totEtfPct = totEtfInv > 0 ? (totEtfDiff / totEtfInv) * 100 : 0;
-        const eSign = totEtfDiff > 0.005 ? "+" : "";
-        const eCls = totEtfDiff > 0.005 ? "pos" : (totEtfDiff < -0.005 ? "neg" : "");
-        etfBadge.textContent = isPrivacyMode
-          ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`
-          : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`;
-        etfBadge.className = eCls;
-
-        const pmc = totEtfInv / customEtfShares;
-        etfFooter.innerHTML = `
-          <span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totEtfMkt))}</strong></span>
-          <span>Plus/Minusvalenza: <strong class="${eCls}">${isPrivacyMode ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)` : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
-        `;
-        etfNoteText.innerHTML = `PMC implicito: <strong>${isPrivacyMode ? "€ ••••••" : `€ ${fmtNumIt(pmc)}`}</strong>`;
-      } else {
-        etfBadge.textContent = "—";
-        etfBadge.className = "";
-        etfFooter.innerHTML = `
-          <span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong> • Valore di Mercato: <strong>—</strong></span>
-          <span>Plus/Minusvalenza: <strong>—</strong></span>
-        `;
-        etfNoteText.innerHTML = ``;
       }
 
       if (etfWidgetMode === "chart") {
@@ -2979,61 +2903,95 @@
       }
 
       const bonds = movimenti.filter(m => m.macro === "Obbligazionario");
-      let totBondInv = 0, totBondClean = 0;
+      let totBondInv = 0, totBondClean = 0, hasAnyBondQuote = false;
       const bondChartLabels = [], bondChartInv = [], bondChartMkt = [];
-      let latestBondDate = "27/11/2026";
+      let latestBondDate = "";
 
       const bondBody = document.getElementById("bondPerfBody");
-      bondBody.innerHTML = bonds.map(b => {
-        const cleanIsin = String(b.isin || "").trim().toUpperCase();
-        const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 100.00, date: "27/11/2026" };
-        const qPrice = Number(q.price) || 100.00;
-        latestBondDate = q.date || latestBondDate;
-        const inv = Number(b.importo) || 0;
-        const mktVal = inv * (qPrice / 100.0);
-        const diff = mktVal - inv;
-        const pct = inv > 0 ? (diff / inv) * 100 : 0;
+      if (bonds.length === 0) {
+        bondBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:14px;">Nessuna obbligazione caricata</td></tr>`;
+        document.getElementById("bondSubInfo").textContent = "Nessuna obbligazione presente nei dati caricati";
+        document.getElementById("bondTotGainBadge").textContent = "—";
+        document.getElementById("bondTotGainBadge").className = "";
+        document.getElementById("bondPerfFooter").innerHTML = "";
+      } else {
+        bondBody.innerHTML = bonds.map(b => {
+          const cleanIsin = String(b.isin || "").trim().toUpperCase();
+          const q = MARKET_QUOTES_BY_ISIN[cleanIsin] || { price: 0, date: "" };
+          const qPrice = Number(q.price) || 0;
+          if (q.date) latestBondDate = q.date;
+          const inv = Number(b.importo) || 0;
+          totBondInv += inv;
 
-        totBondInv += inv;
-        totBondClean += mktVal;
-        bondChartLabels.push(b.nome);
-        bondChartInv.push(inv);
-        bondChartMkt.push(mktVal);
+          if (qPrice > 0) {
+            hasAnyBondQuote = true;
+            const mktVal = inv * (qPrice / 100.0);
+            const diff = mktVal - inv;
+            const pct = inv > 0 ? (diff / inv) * 100 : 0;
+            totBondClean += mktVal;
+            bondChartLabels.push(b.nome);
+            bondChartInv.push(inv);
+            bondChartMkt.push(mktVal);
 
-        const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
-        const sign = diff > 0.005 ? "+" : "";
-        const perfLabel = isPrivacyMode
-          ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
-          : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
+            const cls = diff > 0.005 ? "pos" : (diff < -0.005 ? "neg" : "");
+            const sign = diff > 0.005 ? "+" : "";
+            const perfLabel = isPrivacyMode
+              ? `${maskHtml("", "••••")} (${sign}${pct.toFixed(2).replace(".", ",")}%)`
+              : `${sign}${fmtEur(diff)} (${sign}${pct.toFixed(2).replace(".", ",")}%)`;
 
-        return `
-          <tr>
-            <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
-            <td class="num">
-              <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(cleanIsin)}" value="${fmtNumIt(qPrice)}" title="Modifica quotazione corso secco" />
-            </td>
-            <td class="num">${maskHtml(fmtEur(inv))}</td>
-            <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
-            <td class="num ${cls}">${perfLabel}</td>
-          </tr>
-        `;
-      }).join("");
+            return `
+              <tr>
+                <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
+                <td class="num">
+                  <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(cleanIsin)}" value="${fmtNumIt(qPrice)}" title="Modifica quotazione corso secco" />
+                </td>
+                <td class="num">${maskHtml(fmtEur(inv))}</td>
+                <td class="num"><strong>${maskHtml(fmtEur(mktVal))}</strong></td>
+                <td class="num ${cls}">${perfLabel}</td>
+              </tr>
+            `;
+          }
 
-      document.getElementById("bondSubInfo").textContent = `Quotazioni corso secco MOT al ${latestBondDate} (modificabili)`;
+          bondChartLabels.push(b.nome);
+          bondChartInv.push(inv);
+          bondChartMkt.push(0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(b.nome)}</strong><div style="font-size:0.76rem; color:var(--muted);"><code>${escapeHtml(cleanIsin)}</code></div></td>
+              <td class="num">
+                <input type="text" inputmode="decimal" class="inline-quote" data-scope="bond" data-isin="${escapeHtml(cleanIsin)}" value="" placeholder="0,00" title="Modifica quotazione corso secco" />
+              </td>
+              <td class="num">${maskHtml(fmtEur(inv))}</td>
+              <td class="num" style="color:var(--muted);">—</td>
+              <td class="num" style="color:var(--muted);">—</td>
+            </tr>
+          `;
+        }).join("");
 
-      const totBondDiff = totBondClean - totBondInv;
-      const totBondPct = totBondInv > 0 ? (totBondDiff / totBondInv) * 100 : 0;
-      const bondBadge = document.getElementById("bondTotGainBadge");
-      const bSign = totBondDiff > 0.005 ? "+" : "";
-      bondBadge.textContent = isPrivacyMode
-        ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`
-        : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`;
-      bondBadge.className = totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "");
+        document.getElementById("bondSubInfo").textContent = latestBondDate
+          ? `Quotazioni corso secco al ${latestBondDate} (modificabili)`
+          : "Quotazioni corso secco (modificabili)";
 
-      document.getElementById("bondPerfFooter").innerHTML = `
-        <span>Totale Investito: <strong>${maskHtml(fmtEur(totBondInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totBondClean))}</strong></span>
-        <span>Plus/Minusvalenza: <strong class="${totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "")}">${isPrivacyMode ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)` : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
-      `;
+        const bondBadge = document.getElementById("bondTotGainBadge");
+        if (hasAnyBondQuote) {
+          const totBondDiff = totBondClean - totBondInv;
+          const totBondPct = totBondInv > 0 ? (totBondDiff / totBondInv) * 100 : 0;
+          const bSign = totBondDiff > 0.005 ? "+" : "";
+          bondBadge.textContent = isPrivacyMode
+            ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`
+            : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`;
+          bondBadge.className = totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "");
+
+          document.getElementById("bondPerfFooter").innerHTML = `
+            <span>Totale Investito: <strong>${maskHtml(fmtEur(totBondInv))}</strong> • Valore di Mercato: <strong>${maskHtml(fmtEur(totBondClean))}</strong></span>
+            <span>Plus/Minusvalenza: <strong class="${totBondDiff > 0.005 ? "pos" : (totBondDiff < -0.005 ? "neg" : "")}">${isPrivacyMode ? `•••• (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)` : `${bSign}${fmtEur(totBondDiff)} (${bSign}${totBondPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
+          `;
+        } else {
+          bondBadge.textContent = "—";
+          bondBadge.className = "";
+          document.getElementById("bondPerfFooter").innerHTML = `<span>Totale Investito: <strong>${maskHtml(fmtEur(totBondInv))}</strong></span>`;
+        }
+      }
 
       if (bondWidgetMode === "chart") {
         document.getElementById("bondTableContainer").style.display = "none";
@@ -3074,6 +3032,12 @@
       document.getElementById("brokerCountBadge").textContent = `${brokerList.length} ${brokerList.length === 1 ? "intermediario attivo" : "intermediari attivi"}`;
 
       const tbody = document.getElementById("brokerSummaryBody");
+      if (brokerList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:14px;">Nessun intermediario attivo</td></tr>`;
+        document.getElementById("brokerTopConcentration").textContent = "";
+        return;
+      }
+
       tbody.innerHTML = brokerList.map((b, idx) => {
         const pct = total > 0 ? (b.total / total) * 100 : 0;
         const color = getBrokerColor(b.broker, idx);
@@ -3200,6 +3164,7 @@
 
     function refreshAll() {
       updatePrivacyUI();
+      updateDriveBanner();
       applyViewVisibility();
       const { total, assetClassData } = computeAggregates();
       if (currentView === "previdenza") {
@@ -3214,7 +3179,28 @@
       }
     }
 
-    /* Swipe left-to-right on pie stage + dot clicks */
+    function exportPortfolioCsv() {
+      const headers = ["Strumento", "Broker", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
+      const rows = movimenti.map(m => [
+        `"${String(m.nome || "").replace(/"/g, '""')}"`,
+        `"${String(m.broker || "Non specificato").replace(/"/g, '""')}"`,
+        `"€ ${fmtNumIt(m.importo)}"`,
+        `"${String(m.isin || "N/A").replace(/"/g, '""')}"`,
+        `"${String(m.macro || "").replace(/"/g, '""')}"`,
+        `"${String(m.micro || "").replace(/"/g, '""')}"`,
+        `"${String(m.data || "").replace(/"/g, '""')}"`,
+        `"${String(m.orizzonte || "").replace(/"/g, '""')}"`
+      ].join(";"));
+      const csv = [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "portafoglio_aggiornato.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     (function initPieSwipeAndDots() {
       const stage = document.getElementById("pieSwipeStage");
       if (!stage) return;
@@ -3479,7 +3465,6 @@
 
       saveState();
       e.target.reset();
-      document.getElementById("newBroker").value = "BNL";
       document.getElementById("newMacro").value = "Azionariato";
       updateMicroDropdown("Azionariato");
       showToast("addToast");
@@ -3491,64 +3476,12 @@
       refreshAll();
     });
 
-    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+    document.getElementById("menuExportCsvBtn").addEventListener("click", () => {
       closeHamburgerMenu();
-      if (!confirm("Ripristinare i dati originali di 2Conti?")) return;
-      movimenti = JSON.parse(JSON.stringify(DEFAULT_MOVIMENTI));
-      storicoPatrimonio = JSON.parse(JSON.stringify(DEFAULT_STORICO_PATRIMONIO));
-      targets = { ...DEFAULT_TARGETS };
-      customEtfShares = DEFAULT_ETF_SHARES;
-      MARKET_QUOTES_BY_ISIN = JSON.parse(JSON.stringify(DEFAULT_MARKET_QUOTES));
-      pensionData = { ...DEFAULT_PENSION_DATA };
-      document.getElementById("etfSharesInput").value = fmtSharesIt(DEFAULT_ETF_SHARES);
-      currentView = "assetClass";
-      activeFilter = null;
-      saveState();
-      refreshAll();
+      exportPortfolioCsv();
     });
 
-    document.getElementById("saveSingleHtmlBtn").addEventListener("click", () => {
-      closeHamburgerMenu();
-      let sourceHtml = RAW_INITIAL_HTML;
-      sourceHtml = sourceHtml.replace(/const DEFAULT_MOVIMENTI = \[[\s\S]*?\];/, `const DEFAULT_MOVIMENTI = ${JSON.stringify(movimenti, null, 6)};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_STORICO_PATRIMONIO = \[[\s\S]*?\];/, `const DEFAULT_STORICO_PATRIMONIO = ${JSON.stringify(storicoPatrimonio, null, 6)};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_TARGETS = \{[\s\S]*?\};/, `const DEFAULT_TARGETS = ${JSON.stringify(targets, null, 6)};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_MARKET_QUOTES = \{[\s\S]*?\};/, `const DEFAULT_MARKET_QUOTES = ${JSON.stringify(MARKET_QUOTES_BY_ISIN, null, 6)};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_PENSION_DATA = \{[\s\S]*?\};/, `const DEFAULT_PENSION_DATA = ${JSON.stringify(pensionData, null, 6)};`);
-      const sharesToSave = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : 0;
-      sourceHtml = sourceHtml.replace(/const DEFAULT_ETF_SHARES = [0-9.]+;/, `const DEFAULT_ETF_SHARES = ${sharesToSave};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_GAS_WEBAPP_URL = ["'][^"']*["'];/, `const DEFAULT_GAS_WEBAPP_URL = ${JSON.stringify(gasWebAppUrl)};`);
-      sourceHtml = sourceHtml.replace(/const DEFAULT_GAS_API_KEY = ["'][^"']*["'];/, `const DEFAULT_GAS_API_KEY = ${JSON.stringify(gasApiKey)};`);
-      const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "2Conti.html";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const headers = ["Strumento", "Broker", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
-      const rows = movimenti.map(m => [
-        `"${String(m.nome || "").replace(/"/g, '""')}"`,
-        `"${String(m.broker || "Non specificato").replace(/"/g, '""')}"`,
-        `"€ ${fmtNumIt(m.importo)}"`,
-        `"${String(m.isin || "N/A").replace(/"/g, '""')}"`,
-        `"${String(m.macro || "").replace(/"/g, '""')}"`,
-        `"${String(m.micro || "").replace(/"/g, '""')}"`,
-        `"${String(m.data || "").replace(/"/g, '""')}"`,
-        `"${String(m.orizzonte || "").replace(/"/g, '""')}"`
-      ].join(";"));
-      const csv = [headers.join(";"), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "portafoglio_aggiornato.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportPortfolioCsv);
 
     document.getElementById("autoEtfBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("etf"));
     document.getElementById("autoBondBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("bond"));
@@ -3617,10 +3550,11 @@
     function openGasModal() {
       closeHamburgerMenu();
       document.getElementById("gasUrlInput").value = gasWebAppUrl || "";
-      document.getElementById("gasKeyInput").value = gasApiKey || DEFAULT_GAS_API_KEY;
+      document.getElementById("gasKeyInput").value = gasApiKey || "";
       gasModal.classList.add("open");
     }
     document.getElementById("openGasModalMenuBtn").addEventListener("click", openGasModal);
+    document.getElementById("bannerOpenGasBtn").addEventListener("click", openGasModal);
     document.getElementById("closeGasModalBtn").addEventListener("click", () => gasModal.classList.remove("open"));
     gasModal.addEventListener("click", (e) => { if (e.target === gasModal) gasModal.classList.remove("open"); });
 
