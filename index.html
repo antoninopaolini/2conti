@@ -150,19 +150,6 @@
     }
     .privacy-toggle-wrap.active .toggle-thumb { transform: translateX(14px); }
 
-    .btn {
-      border: none;
-      background: transparent;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .btn:hover { color: var(--text); background: var(--surface-alt); }
-    .btn.active { background: var(--primary); color: #ffffff; }
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
@@ -266,7 +253,6 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
     .menu-item:hover, .menu-item.active-view-item { background: var(--surface-alt); color: var(--primary); }
-    .menu-item.danger:hover { background: var(--danger-hover); color: var(--red); }
     .menu-item-left { display: inline-flex; align-items: center; gap: 9px; }
     .menu-badge {
       font-size: 0.7rem;
@@ -529,7 +515,7 @@
       padding: 5px 8px;
       border: 1px solid var(--input-border);
       border-radius: 7px;
-      background: var(--input-inline-bg);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 0.86rem;
       font-variant-numeric: tabular-nums;
@@ -986,7 +972,7 @@
                 <thead>
                   <tr>
                     <th>ETF / ISIN</th>
-                    <th class="num">Quote</th>
+                    <th class="num">Quote (Col. J)</th>
                     <th class="num">Prezzo Mercato</th>
                     <th class="num">Investito</th>
                     <th class="num">Val. Mercato</th>
@@ -1536,6 +1522,20 @@
       return val > 0 ? Number(val.toFixed(5)) : null;
     }
 
+    function extractQuoteFromMovement(m) {
+      if (!m || typeof m !== "object") return null;
+      const candidate =
+        m.quote ??
+        m.Quote ??
+        m.quote_etf ??
+        m.quoteEtf ??
+        m.shares ??
+        m.colJ ??
+        m.j ??
+        (Array.isArray(m) ? m[9] : null);
+      return parseQuote5(candidate);
+    }
+
     function getEtfGroupsByIsin(etfs) {
       const map = new Map();
       etfs.forEach(m => {
@@ -1908,7 +1908,7 @@
               data: String(m.data || ""),
               orizzonte: String(m.orizzonte || "Breve termine"),
               broker: String(m.broker || "Non specificato"),
-              quote: isEtfMovement(m) ? parseQuote5(m.quote) : null
+              quote: isEtfMovement(m) ? extractQuoteFromMovement(m) : null
             }));
           }
           if (Array.isArray(saved.storicoPatrimonio)) storicoPatrimonio = saved.storicoPatrimonio;
@@ -1962,7 +1962,7 @@
               broker: String(m.broker || "Non specificato"),
               quote: null
             };
-            item.quote = isEtfMovement(item) ? parseQuote5(m.quote) : null;
+            item.quote = isEtfMovement(item) ? extractQuoteFromMovement(m) : null;
             return item;
           });
         } else if (data.empty === true) {
@@ -2005,18 +2005,22 @@
       isPushingCloud = true;
       setSyncStatus("syncing", "Salvo...");
       try {
-        const cleanMovimenti = movimenti.map(m => ({
-          id: Number(m.id) || 0,
-          nome: String(m.nome || ""),
-          importo: Number(m.importo) || 0,
-          isin: String(m.isin || "N/A").trim().toUpperCase(),
-          macro: String(m.macro || ""),
-          micro: String(m.micro || ""),
-          data: String(m.data || ""),
-          orizzonte: String(m.orizzonte || ""),
-          broker: String(m.broker || "Non specificato"),
-          quote: isEtfMovement(m) ? parseQuote5(m.quote) : null
-        }));
+        const cleanMovimenti = movimenti.map(m => {
+          const qVal = isEtfMovement(m) ? parseQuote5(m.quote) : null;
+          return {
+            id: Number(m.id) || 0,
+            nome: String(m.nome || ""),
+            importo: Number(m.importo) || 0,
+            isin: String(m.isin || "N/A").trim().toUpperCase(),
+            macro: String(m.macro || ""),
+            micro: String(m.micro || ""),
+            data: String(m.data || ""),
+            orizzonte: String(m.orizzonte || ""),
+            broker: String(m.broker || "Non specificato"),
+            quote: qVal,
+            Quote: qVal
+          };
+        });
 
         const payload = {
           key: gasApiKey,
@@ -2667,7 +2671,7 @@
           }
         });
 
-        if (targetScope === "etf" && !isPrivacyMode) {
+        if (targetScope === "etf") {
           document.querySelectorAll("#etfPerfBody .inline-shares").forEach(inp => {
             const isin = String(inp.dataset.isin || "").trim().toUpperCase();
             const key = inp.dataset.groupKey || isin;
@@ -2689,7 +2693,7 @@
         if (syncCloud && gasWebAppUrl) {
           clearTimeout(cloudSaveTimer);
           const ok = await pushToCloud();
-          showRefreshStatus(targetScope, ok, ok ? "✓ Salvato su Drive" : "✕ Salvato in locale, errore Drive");
+          showRefreshStatus(targetScope, ok, ok ? "✓ Salvato su Drive (Col. J)" : "✕ Salvato in locale, errore Drive");
         } else {
           showRefreshStatus(targetScope, true, "✓ Quotazioni e quote aggiornate");
         }
@@ -2895,9 +2899,10 @@
           etfChartInv.push(inv);
           etfChartMkt.push(mktVal);
 
+          // Sempre editabile: se Privacy è attiva, usiamo type="password" o mask visiva ma sbloccabile al click
           const sharesInputHtml = isPrivacyMode
-            ? `<span class="privacy-mask">•••••</span>`
-            : `<input type="text" inputmode="decimal" class="inline-shares" data-isin="${escapeHtml(cleanIsin)}" data-group-key="${escapeHtml(cleanIsin && cleanIsin !== "N/A" ? cleanIsin : g.nome)}" value="${shares > 0 ? fmtSharesIt(shares) : ""}" placeholder="0,00000" title="Quote (fino a 5 decimali) per ${escapeHtml(cleanIsin)}" />`;
+            ? `<input type="text" inputmode="decimal" class="inline-shares" data-isin="${escapeHtml(cleanIsin)}" data-group-key="${escapeHtml(cleanIsin && cleanIsin !== "N/A" ? cleanIsin : g.nome)}" data-real-value="${shares > 0 ? fmtSharesIt(shares) : ""}" value="•••••" title="Clicca per modificare le quote (Privacy attiva)" />`
+            : `<input type="text" inputmode="decimal" class="inline-shares" data-isin="${escapeHtml(cleanIsin)}" data-group-key="${escapeHtml(cleanIsin && cleanIsin !== "N/A" ? cleanIsin : g.nome)}" value="${shares > 0 ? fmtSharesIt(shares) : ""}" placeholder="0,00000" title="Quote (fino a 5 decimali, Col. J) per ${escapeHtml(cleanIsin)}" />`;
 
           const priceInputHtml = `
             <span class="inline-amount-wrap">
@@ -2942,8 +2947,8 @@
         }).join("");
 
         etfSubInfo.textContent = latestEtfPrice > 0
-          ? `Ultima quotazione${latestEtfDate ? ` al ${latestEtfDate}` : ""}: € ${fmtNumIt(latestEtfPrice)} • Quote su foglio Movimenti`
-          : "Inserisci quote (fino a 5 decimali) e prezzo di mercato per ETF";
+          ? `Ultima quotazione${latestEtfDate ? ` al ${latestEtfDate}` : ""}: € ${fmtNumIt(latestEtfPrice)} • Quote su Col. J`
+          : "Inserisci quote (fino a 5 decimali, Col. J) e prezzo di mercato per ETF";
 
         if (hasAnyEtfMkt) {
           const totEtfDiff = totEtfMkt - totEtfInv;
@@ -2966,7 +2971,7 @@
           etfBadge.textContent = "—";
           etfBadge.className = "";
           etfFooter.innerHTML = `<span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong></span>`;
-          etfNoteText.innerHTML = "Suggerimento: inserisci il numero di quote (fino a 5 decimali) nella colonna Quote di ciascun ETF (salvato su Drive in Movimenti.Quote).";
+          etfNoteText.innerHTML = "Suggerimento: inserisci il numero di quote (fino a 5 decimali) nella colonna Quote (Col. J del foglio Movimenti).";
         }
       }
 
@@ -3080,14 +3085,22 @@
       }
 
       document.querySelectorAll("#etfPerfBody .inline-shares").forEach(inp => {
-        inp.addEventListener("focus", (e) => e.target.select());
+        inp.addEventListener("focus", (e) => {
+          if (isPrivacyMode && e.target.dataset.realValue !== undefined) {
+            e.target.value = e.target.dataset.realValue;
+          }
+          e.target.select();
+        });
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+        inp.addEventListener("blur", (e) => {
+          if (isPrivacyMode && e.target.value.trim() === "") {
+            e.target.value = "•••••";
+          }
+        });
         inp.addEventListener("change", (e) => {
-          if (isPrivacyMode) return;
           const groupKey = e.target.dataset.groupKey || e.target.dataset.isin;
-          setSharesForIsinInMovements(groupKey, e.target.value);
           const parsedShares = parseQuote5(e.target.value);
-          e.target.value = parsedShares ? fmtSharesIt(parsedShares) : "";
+          setSharesForIsinInMovements(groupKey, parsedShares);
           saveState();
           renderPerformanceWidgets();
           showRefreshStatus("etf", true, "✓ Quote salvate (in coda Drive)");
