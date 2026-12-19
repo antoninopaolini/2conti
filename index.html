@@ -82,17 +82,24 @@
       min-width: 0;
     }
     .brand-icon {
-      width: 44px;
+      width: 54px;
       height: 44px;
-      border-radius: 12px;
+      border-radius: 0;
       background: transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      overflow: hidden;
+      overflow: visible;
     }
-    .brand-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-icon img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
     header h1 { font-size: 1.65rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.15; }
     header p { color: var(--muted); font-size: 0.9rem; }
 
@@ -502,7 +509,8 @@
       font-size: 0.86rem;
     }
     .inline-quote {
-      width: 88px;
+      width: 96px;
+      min-width: 96px;
       text-align: right;
       font-weight: 600;
       padding: 4px 7px;
@@ -514,8 +522,8 @@
     }
     .inline-quote:focus { background: var(--card); border-color: var(--primary); }
     .inline-shares {
-      width: 134px;
-      min-width: 134px;
+      width: 168px;
+      min-width: 168px;
       text-align: right;
       font-weight: 600;
       padding: 5px 8px;
@@ -523,7 +531,7 @@
       border-radius: 7px;
       background: var(--input-inline-bg);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-variant-numeric: tabular-nums;
     }
     .inline-shares:focus { background: var(--card); border-color: var(--primary); }
@@ -624,6 +632,7 @@
       header { margin-bottom: 14px; }
       header h1 { font-size: 1.4rem; }
       header p { font-size: 0.82rem; }
+      .brand-icon { width: 48px; height: 40px; }
       .privacy-toggle-label { display: none; }
       .privacy-toggle-wrap { padding: 4px 7px; gap: 5px; }
       .hamburger-dropdown { width: 270px; }
@@ -642,8 +651,8 @@
       th, td { padding: 8px 6px; }
       .inline-amount, .pension-breakdown-input { width: 104px; font-size: 16px; padding: 5px 6px; }
       .inline-target { width: 60px; font-size: 16px; padding: 4px 5px; }
-      .inline-quote { width: 82px; font-size: 16px; padding: 4px 5px; }
-      .inline-shares { width: 126px; min-width: 126px; font-size: 16px; padding: 4px 6px; }
+      .inline-quote { width: 92px; min-width: 92px; font-size: 16px; padding: 4px 5px; }
+      .inline-shares { width: 156px; min-width: 156px; font-size: 16px; padding: 4px 6px; }
       .inline-broker-select { font-size: 16px; padding: 5px 6px; }
       .form-grid { grid-template-columns: minmax(0, 1fr); width: 100%; gap: 10px; }
       .form-grid .form-group { width: 100%; }
@@ -1934,7 +1943,7 @@
         const url = `${gasWebAppUrl}${sep}${keyParam}t=${Date.now()}`;
         const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
-        if (!data || data.status !== "ok") {
+        if (!data || (data.status !== "ok" && data.ok !== true)) {
           throw new Error(data && data.message ? data.message : "Errore risposta Drive");
         }
         hasLoadedFromDrive = true;
@@ -1965,8 +1974,9 @@
         if (data.targets && typeof data.targets === "object" && Object.keys(data.targets).length > 0) {
           targets = { ...DEFAULT_TARGETS, ...data.targets };
         }
-        if (data.marketQuotes && typeof data.marketQuotes === "object") {
-          MARKET_QUOTES_BY_ISIN = normalizeQuotesMap(data.marketQuotes, data.quotesDate || data.updatedAt);
+        const incomingQuotes = data.marketQuotes || data.quotes;
+        if (incomingQuotes && typeof incomingQuotes === "object") {
+          MARKET_QUOTES_BY_ISIN = normalizeQuotesMap(incomingQuotes, data.quotesDate || data.updatedAt);
         }
         if (data.pensionData && typeof data.pensionData === "object") {
           pensionData = { ...createEmptyPensionData(), ...data.pensionData };
@@ -2024,7 +2034,7 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!data || data.status !== "ok") {
+        if (!data || (data.status !== "ok" && data.ok !== true)) {
           throw new Error(data && data.message ? data.message : "Errore salvataggio Drive");
         }
         hasLoadedFromDrive = true;
@@ -2634,7 +2644,7 @@
       el._timer = setTimeout(() => el.classList.remove("show"), 3500);
     }
 
-    async function applyInlineQuotesAndRefresh(targetScope) {
+    async function applyInlineQuotesAndRefresh(targetScope, syncCloud = false) {
       try {
         const selector = targetScope === "bond" ? "#bondPerfBody .inline-quote" : "#etfPerfBody .inline-quote";
         const inputs = document.querySelectorAll(selector);
@@ -2676,10 +2686,10 @@
         saveLocalCache();
         renderPerformanceWidgets();
 
-        if (gasWebAppUrl) {
+        if (syncCloud && gasWebAppUrl) {
           clearTimeout(cloudSaveTimer);
           const ok = await pushToCloud();
-          showRefreshStatus(targetScope, ok, ok ? "✓ Salvato su Drive (colonna Quote)" : "✕ Salvato in locale, errore Drive");
+          showRefreshStatus(targetScope, ok, ok ? "✓ Salvato su Drive" : "✕ Salvato in locale, errore Drive");
         } else {
           showRefreshStatus(targetScope, true, "✓ Quotazioni e quote aggiornate");
         }
@@ -2704,6 +2714,11 @@
       }
 
       try {
+        const isinList = movimenti
+          .filter(m => scope === "bond" ? m.macro === "Obbligazionario" : isEtfMovement(m))
+          .map(m => String(m.isin || "").trim().toUpperCase())
+          .filter(isin => isin && isin !== "N/A");
+
         const res = await fetch(gasWebAppUrl, {
           method: "POST",
           redirect: "follow",
@@ -2711,16 +2726,23 @@
           body: JSON.stringify({
             key: gasApiKey,
             action: "refreshQuotes",
-            scope
+            scope,
+            isins: [...new Set(isinList)]
           })
         });
-        const data = await res.json();
-        if (!data || data.status !== "ok") {
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("Risposta non JSON da Apps Script");
+        }
+        if (!data || (data.status !== "ok" && data.ok !== true)) {
           throw new Error(data && data.message ? data.message : "Errore aggiornamento quotazioni");
         }
 
         const todayStr = new Date().toLocaleDateString("it-IT");
-        const rawQuotesObj = data.marketQuotes || data.quotes || null;
+        const rawQuotesObj = data.marketQuotes || data.quotes || data.data || null;
         if (rawQuotesObj && typeof rawQuotesObj === "object") {
           const normalizedIncoming = normalizeQuotesMap(rawQuotesObj, data.quotesDate || data.updatedAt || todayStr);
           Object.entries(normalizedIncoming).forEach(([isin, newQuote]) => {
@@ -2739,7 +2761,7 @@
         showRefreshStatus(scope, true, "✓ Quotazioni aggiornate");
       } catch (err) {
         console.error("Errore fetchAutoQuotesFromCloud:", err);
-        showRefreshStatus(scope, false, "✕ Errore aggiornamento automatico");
+        showRefreshStatus(scope, false, `✕ ${err.message || "Errore aggiornamento"}`);
       }
     }
 
@@ -3077,7 +3099,7 @@
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
         inp.addEventListener("change", (e) => {
           const scope = e.target.dataset.scope;
-          applyInlineQuotesAndRefresh(scope);
+          applyInlineQuotesAndRefresh(scope, false);
         });
       });
     }
@@ -3548,8 +3570,8 @@
 
     document.getElementById("autoEtfBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("etf"));
     document.getElementById("autoBondBtn").addEventListener("click", () => fetchAutoQuotesFromCloud("bond"));
-    document.getElementById("refreshEtfBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("etf"));
-    document.getElementById("refreshBondBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("bond"));
+    document.getElementById("refreshEtfBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("etf", true));
+    document.getElementById("refreshBondBtn").addEventListener("click", () => applyInlineQuotesAndRefresh("bond", true));
 
     document.querySelectorAll("#etfViewSwitch button").forEach(btn => {
       btn.addEventListener("click", () => {
