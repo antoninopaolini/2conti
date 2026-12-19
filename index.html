@@ -49,7 +49,7 @@
       --danger-border: rgba(248, 113, 113, 0.35);
       --danger-hover: rgba(248, 113, 113, 0.14);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
@@ -271,6 +271,7 @@
       border: 1px solid var(--border);
     }
     .menu-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .menu-badge.warn { background: #fef3c7; color: #b45309; border-color: #fde68a; }
     .menu-badge.err { background: var(--danger-hover); color: var(--red); border-color: #fecaca; }
 
     .segmented-switch {
@@ -501,7 +502,7 @@
       font-size: 0.86rem;
     }
     .inline-quote {
-      width: 84px;
+      width: 88px;
       text-align: right;
       font-weight: 600;
       padding: 4px 7px;
@@ -513,15 +514,16 @@
     }
     .inline-quote:focus { background: var(--card); border-color: var(--primary); }
     .inline-shares {
-      width: 86px;
+      width: 134px;
+      min-width: 134px;
       text-align: right;
       font-weight: 600;
-      padding: 4px 6px;
+      padding: 5px 8px;
       border: 1px solid var(--input-border);
       border-radius: 7px;
       background: var(--input-inline-bg);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
     }
     .inline-shares:focus { background: var(--card); border-color: var(--primary); }
@@ -640,8 +642,8 @@
       th, td { padding: 8px 6px; }
       .inline-amount, .pension-breakdown-input { width: 104px; font-size: 16px; padding: 5px 6px; }
       .inline-target { width: 60px; font-size: 16px; padding: 4px 5px; }
-      .inline-quote { width: 76px; font-size: 16px; padding: 4px 5px; }
-      .inline-shares { width: 76px; font-size: 16px; padding: 4px 5px; }
+      .inline-quote { width: 82px; font-size: 16px; padding: 4px 5px; }
+      .inline-shares { width: 126px; min-width: 126px; font-size: 16px; padding: 4px 6px; }
       .inline-broker-select { font-size: 16px; padding: 5px 6px; }
       .form-grid { grid-template-columns: minmax(0, 1fr); width: 100%; gap: 10px; }
       .form-grid .form-group { width: 100%; }
@@ -664,6 +666,7 @@
       font-size: 0.85em;
     }
     html.dark .menu-badge.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    html.dark .menu-badge.warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
     html.dark .menu-badge.err { background: rgba(248, 113, 113, 0.16); color: #f87171; }
     html.dark .fitd-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
     html.dark .fitd-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
@@ -1276,7 +1279,7 @@
       Chart.register(ChartDataLabels);
     }
 
-    const STORAGE_KEY = "portafoglio_2conti_drive_cache_v1";
+    const STORAGE_KEY = "portafoglio_2conti_drive_cache_v2";
     const GAS_CONFIG_KEY = "portafoglio_2conti_gas_cfg_v1";
     const THEME_STORAGE_KEY = "portafoglio_2conti_dark_mode";
 
@@ -1285,6 +1288,8 @@
     let gasWebAppUrl = "";
     let gasApiKey = "";
     let cloudSaveTimer = null;
+    let isPushingCloud = false;
+    let hasPendingLocalChanges = false;
 
     const PIE_VIEWS_ORDER = [
       { key: "assetClass", label: "Asset Class" },
@@ -1369,8 +1374,6 @@
     let storicoPatrimonio = [];
     let targets = { ...DEFAULT_TARGETS };
     let MARKET_QUOTES_BY_ISIN = {};
-    let customEtfShares = null;
-    let etfSharesByIsin = {};
     let pensionData = createEmptyPensionData();
     let hasLoadedFromDrive = false;
 
@@ -1402,6 +1405,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function isEtfMovement(m) {
+      if (!m) return false;
+      return m.micro === "ETF" || (m.macro === "Azionariato" && m.micro !== "Azione singola");
     }
 
     function getThemeColors() {
@@ -1463,8 +1471,11 @@
 
     function fmtSharesIt(n) {
       const val = Number(n);
-      if (isNaN(val) || val <= 0) return "";
-      return String(Number(val.toFixed(6))).replace(".", ",");
+      if (!isFinite(val) || val <= 0) return "";
+      return val.toLocaleString("it-IT", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 5
+      });
     }
 
     function fmtEur(n) {
@@ -1510,35 +1521,70 @@
       return Math.max(0, parseSignedItalianNumber(str));
     }
 
-    function normalizeEtfSharesMap(rawMap) {
-      const clean = {};
-      if (!rawMap || typeof rawMap !== "object") return clean;
-      Object.entries(rawMap).forEach(([isin, val]) => {
-        const key = String(isin || "").trim().toUpperCase();
-        if (!key || key === "N/A") return;
-        const parsed = parseItalianNumber(val);
-        if (parsed > 0) clean[key] = parsed;
-      });
-      return clean;
+    function parseQuote5(raw) {
+      if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+      const val = parseItalianNumber(raw);
+      return val > 0 ? Number(val.toFixed(5)) : null;
     }
 
-    function hydrateEtfSharesFromLegacyIfNeeded() {
-      if (Object.keys(etfSharesByIsin).length > 0) return;
-      if (typeof customEtfShares === "number" && customEtfShares > 0) {
-        const etfs = movimenti.filter(m => m.micro === "ETF" || (m.macro === "Azionariato" && m.micro !== "Azione singola"));
-        const firstWithIsin = etfs.find(m => m.isin && String(m.isin).trim().toUpperCase() !== "N/A");
-        if (firstWithIsin) {
-          etfSharesByIsin[String(firstWithIsin.isin).trim().toUpperCase()] = customEtfShares;
+    function getEtfGroupsByIsin(etfs) {
+      const map = new Map();
+      etfs.forEach(m => {
+        const cleanIsin = String(m.isin || "N/A").trim().toUpperCase();
+        const key = cleanIsin && cleanIsin !== "N/A" ? `ISIN:${cleanIsin}` : `NAME:${m.nome}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            isin: cleanIsin,
+            nome: m.nome,
+            importo: 0,
+            quote: 0,
+            count: 0,
+            items: []
+          });
         }
-      }
+        const g = map.get(key);
+        g.importo += Number(m.importo) || 0;
+        g.quote += parseQuote5(m.quote) || 0;
+        g.count += 1;
+        g.items.push(m);
+      });
+      return Array.from(map.values());
     }
 
-    function getSharesForIsin(isin) {
-      const key = String(isin || "").trim().toUpperCase();
-      if (!key || key === "N/A") return 0;
-      const mapVal = Number(etfSharesByIsin[key]) || 0;
-      if (mapVal > 0) return mapVal;
-      return 0;
+    function setSharesForIsinInMovements(isinKey, rawShares) {
+      const cleanIsin = String(isinKey || "").trim().toUpperCase();
+      const targets = movimenti.filter(m => {
+        if (!isEtfMovement(m)) return false;
+        const mIsin = String(m.isin || "N/A").trim().toUpperCase();
+        return cleanIsin && cleanIsin !== "N/A" ? mIsin === cleanIsin : m.nome === isinKey;
+      });
+      if (targets.length === 0) return;
+
+      const parsed = rawShares === "" || rawShares === null || rawShares === undefined ? null : parseQuote5(rawShares);
+      if (!parsed || parsed <= 0) {
+        targets.forEach(m => { m.quote = null; });
+        return;
+      }
+
+      if (targets.length === 1) {
+        targets[0].quote = parsed;
+        return;
+      }
+
+      const sumImp = targets.reduce((s, x) => s + (Number(x.importo) || 0), 0);
+      let assigned = 0;
+      targets.forEach((m, idx) => {
+        if (idx === targets.length - 1) {
+          m.quote = Number(Math.max(0, parsed - assigned).toFixed(5));
+        } else if (sumImp > 0) {
+          const share = Number((parsed * ((Number(m.importo) || 0) / sumImp)).toFixed(5));
+          m.quote = share;
+          assigned += share;
+        } else {
+          m.quote = idx === 0 ? parsed : 0;
+        }
+      });
     }
 
     function normalizeQuotesMap(rawQuotes, fallbackDate) {
@@ -1794,15 +1840,17 @@
       const syncLabel = document.getElementById("cloudSyncText");
       const driveBadge = document.getElementById("driveStatusDotBadge");
       if (syncLabel) {
-        syncLabel.textContent = state === "ok" ? "OK" : (state === "syncing" ? "..." : (state === "err" ? "!" : "Drive"));
-        syncLabel.classList.remove("ok", "err");
+        syncLabel.textContent = state === "ok" ? "OK" : (state === "syncing" ? "..." : (state === "pending" ? "LOC" : (state === "err" ? "!" : "Drive")));
+        syncLabel.classList.remove("ok", "warn", "err");
         if (state === "ok") syncLabel.classList.add("ok");
+        if (state === "pending") syncLabel.classList.add("warn");
         if (state === "err") syncLabel.classList.add("err");
       }
       if (driveBadge) {
         driveBadge.textContent = text || (gasWebAppUrl ? "Collegato" : "Configura");
-        driveBadge.classList.remove("ok", "err");
+        driveBadge.classList.remove("ok", "warn", "err");
         if (state === "ok") driveBadge.classList.add("ok");
+        if (state === "pending") driveBadge.classList.add("warn");
         if (state === "err") driveBadge.classList.add("err");
       }
     }
@@ -1819,11 +1867,10 @@
           movimenti,
           storicoPatrimonio,
           targets,
-          customEtfShares,
-          etfSharesByIsin,
           marketQuotes: MARKET_QUOTES_BY_ISIN,
           pensionData,
-          hasLoadedFromDrive
+          hasLoadedFromDrive,
+          hasPendingLocalChanges
         }));
       } catch (e) {}
     }
@@ -1834,26 +1881,29 @@
       storicoPatrimonio = [];
       targets = { ...DEFAULT_TARGETS };
       MARKET_QUOTES_BY_ISIN = {};
-      customEtfShares = null;
-      etfSharesByIsin = {};
       pensionData = createEmptyPensionData();
       hasLoadedFromDrive = false;
+      hasPendingLocalChanges = false;
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (saved && typeof saved === "object") {
-          if (Array.isArray(saved.movimenti)) movimenti = saved.movimenti;
+          if (Array.isArray(saved.movimenti)) {
+            movimenti = saved.movimenti.map((m, i) => ({
+              id: Number(m.id) || (i + 1),
+              nome: String(m.nome || ""),
+              importo: parseItalianNumber(m.importo),
+              isin: String(m.isin || "N/A").trim().toUpperCase(),
+              macro: String(m.macro || "Liquidità Libera"),
+              micro: String(m.micro || "Conto corrente"),
+              data: String(m.data || ""),
+              orizzonte: String(m.orizzonte || "Breve termine"),
+              broker: String(m.broker || "Non specificato"),
+              quote: isEtfMovement(m) ? parseQuote5(m.quote) : null
+            }));
+          }
           if (Array.isArray(saved.storicoPatrimonio)) storicoPatrimonio = saved.storicoPatrimonio;
           if (saved.targets && typeof saved.targets === "object") targets = { ...DEFAULT_TARGETS, ...saved.targets };
-          if (typeof saved.customEtfShares === "number" && saved.customEtfShares > 0) {
-            customEtfShares = saved.customEtfShares;
-          } else if (saved.customEtfShares) {
-            const p = parseItalianNumber(saved.customEtfShares);
-            customEtfShares = p > 0 ? p : null;
-          }
-          if (saved.etfSharesByIsin && typeof saved.etfSharesByIsin === "object") {
-            etfSharesByIsin = normalizeEtfSharesMap(saved.etfSharesByIsin);
-          }
           if (saved.marketQuotes && typeof saved.marketQuotes === "object") {
             MARKET_QUOTES_BY_ISIN = normalizeQuotesMap(saved.marketQuotes);
           }
@@ -1861,36 +1911,20 @@
             pensionData = { ...createEmptyPensionData(), ...saved.pensionData };
           }
           hasLoadedFromDrive = Boolean(saved.hasLoadedFromDrive || movimenti.length > 0);
+          hasPendingLocalChanges = Boolean(saved.hasPendingLocalChanges);
         }
       } catch (e) {}
-      hydrateEtfSharesFromLegacyIfNeeded();
     }
 
-    function extractCloudEtfShares(data) {
-      if (!data || typeof data !== "object") return null;
-      const candidates = [
-        data.customEtfShares,
-        data.etfShares,
-        data.swdaShares,
-        data.quoteSwda,
-        data.nQuoteSwda,
-        data.meta && (data.meta.customEtfShares ?? data.meta.etfShares ?? data.meta.swdaShares),
-        data.config && (data.config.customEtfShares ?? data.config.etfShares ?? data.config.swdaShares),
-        data.portfolio && (data.portfolio.customEtfShares ?? data.portfolio.etfShares ?? data.portfolio.swdaShares)
-      ];
-      for (const raw of candidates) {
-        if (raw !== undefined && raw !== null && String(raw).trim() !== "") {
-          const parsed = parseItalianNumber(raw);
-          if (parsed > 0) return parsed;
-        }
-      }
-      return null;
-    }
-
-    async function fetchFromCloud() {
+    async function fetchFromCloud(forceOverwrite = false) {
       if (!gasWebAppUrl) {
         setSyncStatus("", "Configura");
         updateDriveBanner();
+        return false;
+      }
+      if (isPushingCloud) return false;
+      if (hasPendingLocalChanges && !forceOverwrite) {
+        setSyncStatus("pending", "Non salvato");
         return false;
       }
       setSyncStatus("syncing", "Sync...");
@@ -1906,17 +1940,22 @@
         hasLoadedFromDrive = true;
 
         if (Array.isArray(data.movimenti)) {
-          movimenti = data.movimenti.map((m, i) => ({
-            id: Number(m.id) || (i + 1),
-            nome: String(m.nome || ""),
-            importo: parseItalianNumber(m.importo),
-            isin: String(m.isin || "N/A").trim(),
-            macro: String(m.macro || "Liquidità Libera"),
-            micro: String(m.micro || "Conto corrente"),
-            data: String(m.data || ""),
-            orizzonte: String(m.orizzonte || "Breve termine"),
-            broker: String(m.broker || "Non specificato")
-          }));
+          movimenti = data.movimenti.map((m, i) => {
+            const item = {
+              id: Number(m.id) || (i + 1),
+              nome: String(m.nome || ""),
+              importo: parseItalianNumber(m.importo),
+              isin: String(m.isin || "N/A").trim().toUpperCase(),
+              macro: String(m.macro || "Liquidità Libera"),
+              micro: String(m.micro || "Conto corrente"),
+              data: String(m.data || ""),
+              orizzonte: String(m.orizzonte || "Breve termine"),
+              broker: String(m.broker || "Non specificato"),
+              quote: null
+            };
+            item.quote = isEtfMovement(item) ? parseQuote5(m.quote) : null;
+            return item;
+          });
         } else if (data.empty === true) {
           movimenti = [];
         }
@@ -1932,14 +1971,8 @@
         if (data.pensionData && typeof data.pensionData === "object") {
           pensionData = { ...createEmptyPensionData(), ...data.pensionData };
         }
-        const cloudShares = extractCloudEtfShares(data);
-        if (cloudShares && cloudShares > 0) customEtfShares = cloudShares;
 
-        if (data.etfSharesByIsin && typeof data.etfSharesByIsin === "object") {
-          etfSharesByIsin = normalizeEtfSharesMap(data.etfSharesByIsin);
-        }
-        hydrateEtfSharesFromLegacyIfNeeded();
-
+        hasPendingLocalChanges = false;
         saveLocalCache();
         refreshAll();
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
@@ -1958,20 +1991,30 @@
         updateDriveBanner();
         return false;
       }
+      if (isPushingCloud) return false;
+      isPushingCloud = true;
       setSyncStatus("syncing", "Salvo...");
       try {
-        const sharesMap = normalizeEtfSharesMap(etfSharesByIsin);
-        const sharesValue = (typeof customEtfShares === "number" && customEtfShares > 0) ? customEtfShares : null;
+        const cleanMovimenti = movimenti.map(m => ({
+          id: Number(m.id) || 0,
+          nome: String(m.nome || ""),
+          importo: Number(m.importo) || 0,
+          isin: String(m.isin || "N/A").trim().toUpperCase(),
+          macro: String(m.macro || ""),
+          micro: String(m.micro || ""),
+          data: String(m.data || ""),
+          orizzonte: String(m.orizzonte || ""),
+          broker: String(m.broker || "Non specificato"),
+          quote: isEtfMovement(m) ? parseQuote5(m.quote) : null
+        }));
+
         const payload = {
           key: gasApiKey,
           action: "saveAll",
-          movimenti,
+          movimenti: cleanMovimenti,
           storicoPatrimonio,
           targets,
           marketQuotes: MARKET_QUOTES_BY_ISIN,
-          etfSharesByIsin: sharesMap,
-          customEtfShares: sharesValue,
-          etfShares: sharesValue,
           pensionData
         };
         const res = await fetch(gasWebAppUrl, {
@@ -1985,23 +2028,29 @@
           throw new Error(data && data.message ? data.message : "Errore salvataggio Drive");
         }
         hasLoadedFromDrive = true;
+        hasPendingLocalChanges = false;
         saveLocalCache();
         const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
         setSyncStatus("ok", `OK ${nowTime}`);
         return true;
       } catch (err) {
         console.error("Errore pushToCloud:", err);
-        setSyncStatus("err", "Errore");
+        hasPendingLocalChanges = true;
+        saveLocalCache();
+        setSyncStatus("err", "Non salvato");
         return false;
+      } finally {
+        isPushingCloud = false;
       }
     }
 
     function saveState() {
+      hasPendingLocalChanges = true;
       saveLocalCache();
       if (!gasWebAppUrl) return;
       clearTimeout(cloudSaveTimer);
-      setSyncStatus("syncing", "Coda...");
-      cloudSaveTimer = setTimeout(() => { pushToCloud(); }, 700);
+      setSyncStatus("pending", "Coda...");
+      cloudSaveTimer = setTimeout(() => { pushToCloud(); }, 600);
     }
 
     function showToast(id) {
@@ -2585,7 +2634,7 @@
       el._timer = setTimeout(() => el.classList.remove("show"), 3500);
     }
 
-    function applyInlineQuotesAndRefresh(targetScope) {
+    async function applyInlineQuotesAndRefresh(targetScope) {
       try {
         const selector = targetScope === "bond" ? "#bondPerfBody .inline-quote" : "#etfPerfBody .inline-quote";
         const inputs = document.querySelectorAll(selector);
@@ -2611,15 +2660,10 @@
         if (targetScope === "etf" && !isPrivacyMode) {
           document.querySelectorAll("#etfPerfBody .inline-shares").forEach(inp => {
             const isin = String(inp.dataset.isin || "").trim().toUpperCase();
-            if (!isin || isin === "N/A") return;
-            const parsedShares = parseItalianNumber(inp.value);
-            if (parsedShares > 0) {
-              etfSharesByIsin[isin] = parsedShares;
-              inp.value = fmtSharesIt(parsedShares);
-            } else {
-              delete etfSharesByIsin[isin];
-              inp.value = "";
-            }
+            const key = inp.dataset.groupKey || isin;
+            setSharesForIsinInMovements(key, inp.value);
+            const parsedShares = parseQuote5(inp.value);
+            inp.value = parsedShares ? fmtSharesIt(parsedShares) : "";
           });
         }
 
@@ -2628,9 +2672,17 @@
           return;
         }
 
-        saveState();
+        hasPendingLocalChanges = true;
+        saveLocalCache();
         renderPerformanceWidgets();
-        showRefreshStatus(targetScope, true, "✓ Quotazioni e quote aggiornate");
+
+        if (gasWebAppUrl) {
+          clearTimeout(cloudSaveTimer);
+          const ok = await pushToCloud();
+          showRefreshStatus(targetScope, ok, ok ? "✓ Salvato su Drive (colonna Quote)" : "✕ Salvato in locale, errore Drive");
+        } else {
+          showRefreshStatus(targetScope, true, "✓ Quotazioni e quote aggiornate");
+        }
       } catch (e) {
         console.error("Errore applyInlineQuotesAndRefresh:", e);
         showRefreshStatus(targetScope, false);
@@ -2681,13 +2733,6 @@
             };
           });
         }
-
-        const cloudShares = extractCloudEtfShares(data);
-        if (cloudShares && cloudShares > 0) customEtfShares = cloudShares;
-        if (data.etfSharesByIsin && typeof data.etfSharesByIsin === "object") {
-          etfSharesByIsin = normalizeEtfSharesMap(data.etfSharesByIsin);
-        }
-        hydrateEtfSharesFromLegacyIfNeeded();
 
         saveLocalCache();
         renderPerformanceWidgets();
@@ -2785,9 +2830,7 @@
     }
 
     function renderPerformanceWidgets() {
-      hydrateEtfSharesFromLegacyIfNeeded();
-
-      const etfs = movimenti.filter(m => m.micro === "ETF" || (m.macro === "Azionariato" && m.micro !== "Azione singola"));
+      const etfs = movimenti.filter(m => isEtfMovement(m));
       const etfBody = document.getElementById("etfPerfBody");
       const etfBadge = document.getElementById("etfTotGainBadge");
       const etfFooter = document.getElementById("etfPerfFooter");
@@ -2806,26 +2849,7 @@
         etfFooter.innerHTML = "";
         etfNoteText.innerHTML = "";
       } else {
-        // Aggrega per ISIN (o per nome se N/A) così acquisti multipli dello stesso ETF non duplicano le quote
-        const groupedMap = new Map();
-        etfs.forEach(e => {
-          const cleanIsin = String(e.isin || "N/A").trim().toUpperCase();
-          const key = cleanIsin && cleanIsin !== "N/A" ? `ISIN:${cleanIsin}` : `NAME:${e.nome}`;
-          if (!groupedMap.has(key)) {
-            groupedMap.set(key, {
-              key,
-              isin: cleanIsin,
-              nome: e.nome,
-              importo: 0,
-              count: 0
-            });
-          }
-          const grp = groupedMap.get(key);
-          grp.importo += Number(e.importo) || 0;
-          grp.count += 1;
-        });
-
-        const groupedEtfs = Array.from(groupedMap.values());
+        const groupedEtfs = getEtfGroupsByIsin(etfs);
 
         etfBody.innerHTML = groupedEtfs.map(g => {
           const cleanIsin = g.isin;
@@ -2834,7 +2858,7 @@
           if (unitPrice > 0) latestEtfPrice = unitPrice;
           if (q.date) latestEtfDate = q.date;
 
-          const shares = getSharesForIsin(cleanIsin);
+          const shares = Number(g.quote) || 0;
           const inv = Number(g.importo) || 0;
           const mktVal = (shares > 0 && unitPrice > 0) ? shares * unitPrice : 0;
 
@@ -2850,8 +2874,8 @@
           etfChartMkt.push(mktVal);
 
           const sharesInputHtml = isPrivacyMode
-            ? `<span class="privacy-mask">••••</span>`
-            : `<input type="text" inputmode="decimal" class="inline-shares" data-isin="${escapeHtml(cleanIsin)}" value="${shares > 0 ? fmtSharesIt(shares) : ""}" placeholder="0" title="Quote per ${escapeHtml(cleanIsin)}" />`;
+            ? `<span class="privacy-mask">•••••</span>`
+            : `<input type="text" inputmode="decimal" class="inline-shares" data-isin="${escapeHtml(cleanIsin)}" data-group-key="${escapeHtml(cleanIsin && cleanIsin !== "N/A" ? cleanIsin : g.nome)}" value="${shares > 0 ? fmtSharesIt(shares) : ""}" placeholder="0,00000" title="Quote (fino a 5 decimali) per ${escapeHtml(cleanIsin)}" />`;
 
           const priceInputHtml = `
             <span class="inline-amount-wrap">
@@ -2896,8 +2920,8 @@
         }).join("");
 
         etfSubInfo.textContent = latestEtfPrice > 0
-          ? `Ultima quotazione${latestEtfDate ? ` al ${latestEtfDate}` : ""}: € ${fmtNumIt(latestEtfPrice)} • Quote salvate per ISIN`
-          : "Inserisci quote e prezzo di mercato per singolo ISIN";
+          ? `Ultima quotazione${latestEtfDate ? ` al ${latestEtfDate}` : ""}: € ${fmtNumIt(latestEtfPrice)} • Quote su foglio Movimenti`
+          : "Inserisci quote (fino a 5 decimali) e prezzo di mercato per ETF";
 
         if (hasAnyEtfMkt) {
           const totEtfDiff = totEtfMkt - totEtfInv;
@@ -2914,13 +2938,13 @@
             <span>Plus/Minusvalenza: <strong class="${eCls}">${isPrivacyMode ? `•••• (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)` : `${eSign}${fmtEur(totEtfDiff)} (${eSign}${totEtfPct.toFixed(2).replace(".", ",")}%)`}</strong></span>
           `;
           etfNoteText.innerHTML = totEtfShares > 0
-            ? `Quote ETF totali: <strong>${isPrivacyMode ? "••••" : fmtSharesIt(totEtfShares)}</strong> • PMC medio implicito: <strong>${isPrivacyMode ? "€ ••••••" : `€ ${fmtNumIt(totEtfInv / totEtfShares)}`}</strong>`
+            ? `Quote ETF totali: <strong>${isPrivacyMode ? "•••••" : fmtSharesIt(totEtfShares)}</strong> • PMC medio implicito: <strong>${isPrivacyMode ? "€ ••••••" : `€ ${fmtNumIt(totEtfInv / totEtfShares)}`}</strong>`
             : "";
         } else {
           etfBadge.textContent = "—";
           etfBadge.className = "";
           etfFooter.innerHTML = `<span>Totale Investito: <strong>${maskHtml(fmtEur(totEtfInv))}</strong></span>`;
-          etfNoteText.innerHTML = "Suggerimento: inserisci il numero di quote nella colonna Quote di ciascun ETF (salvato per ISIN su Drive).";
+          etfNoteText.innerHTML = "Suggerimento: inserisci il numero di quote (fino a 5 decimali) nella colonna Quote di ciascun ETF (salvato su Drive in Movimenti.Quote).";
         }
       }
 
@@ -3038,19 +3062,13 @@
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
         inp.addEventListener("change", (e) => {
           if (isPrivacyMode) return;
-          const isin = String(e.target.dataset.isin || "").trim().toUpperCase();
-          if (!isin || isin === "N/A") return;
-          const raw = e.target.value.trim();
-          if (!raw) {
-            delete etfSharesByIsin[isin];
-          } else {
-            const val = parseItalianNumber(raw);
-            if (val > 0) etfSharesByIsin[isin] = val;
-            else delete etfSharesByIsin[isin];
-          }
+          const groupKey = e.target.dataset.groupKey || e.target.dataset.isin;
+          setSharesForIsinInMovements(groupKey, e.target.value);
+          const parsedShares = parseQuote5(e.target.value);
+          e.target.value = parsedShares ? fmtSharesIt(parsedShares) : "";
           saveState();
           renderPerformanceWidgets();
-          showRefreshStatus("etf", true, "✓ Quote salvate");
+          showRefreshStatus("etf", true, "✓ Quote salvate (in coda Drive)");
         });
       });
 
@@ -3232,11 +3250,12 @@
     }
 
     function exportPortfolioCsv() {
-      const headers = ["Strumento", "Broker", "Importo Investito", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
+      const headers = ["Strumento", "Broker", "Importo Investito", "Quote", "ISIN", "Macro Asset-Class", "Micro Asset-Class", "Data Investimento", "Orizzonte Temporale"];
       const rows = movimenti.map(m => [
         `"${String(m.nome || "").replace(/"/g, '""')}"`,
         `"${String(m.broker || "Non specificato").replace(/"/g, '""')}"`,
         `"€ ${fmtNumIt(m.importo)}"`,
+        `"${isEtfMovement(m) && parseQuote5(m.quote) ? fmtSharesIt(m.quote) : ""}"`,
         `"${String(m.isin || "N/A").replace(/"/g, '""')}"`,
         `"${String(m.macro || "").replace(/"/g, '""')}"`,
         `"${String(m.micro || "").replace(/"/g, '""')}"`,
@@ -3494,7 +3513,7 @@
       const macro = document.getElementById("newMacro").value;
       const micro = document.getElementById("newMicro").value;
       const orizzonte = document.getElementById("newOrizzonte").value;
-      const isin = document.getElementById("newIsin").value.trim() || "N/A";
+      const isin = (document.getElementById("newIsin").value.trim() || "N/A").toUpperCase();
       const rawDate = document.getElementById("newData").value;
 
       let formattedDate = new Date().toLocaleDateString("it-IT");
@@ -3505,7 +3524,7 @@
       if (!nome || isNaN(importo) || importo < 0) return;
 
       const nextId = movimenti.length > 0 ? Math.max(...movimenti.map(m => Number(m.id) || 0)) + 1 : 1;
-      movimenti.unshift({ id: nextId, nome, importo, isin, macro, micro, data: formattedDate, orizzonte, broker });
+      movimenti.unshift({ id: nextId, nome, importo, isin, macro, micro, data: formattedDate, orizzonte, broker, quote: null });
 
       saveState();
       e.target.reset();
@@ -3583,12 +3602,12 @@
     document.getElementById("saveGasConfigBtn").addEventListener("click", async () => {
       saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
       gasModal.classList.remove("open");
-      await fetchFromCloud();
+      await fetchFromCloud(true);
     });
     document.getElementById("pullFromCloudBtn").addEventListener("click", async () => {
       saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
       gasModal.classList.remove("open");
-      await fetchFromCloud();
+      await fetchFromCloud(true);
     });
     document.getElementById("pushToCloudBtn").addEventListener("click", async () => {
       saveGasConfig(document.getElementById("gasUrlInput").value, document.getElementById("gasKeyInput").value);
@@ -3598,7 +3617,7 @@
     document.getElementById("syncNowBtn").addEventListener("click", () => {
       closeHamburgerMenu();
       if (!gasWebAppUrl) openGasModal();
-      else fetchFromCloud();
+      else fetchFromCloud(hasPendingLocalChanges ? confirm("Ci sono modifiche locali non salvate. Vuoi sovrascriverle con Drive?") : false);
     });
 
     initTheme();
@@ -3610,7 +3629,7 @@
         box.innerHTML = `<p style="padding:20px; color:var(--muted); font-size:0.88rem;">Libreria Chart.js non caricata: verifica la connessione internet per visualizzare i grafici.</p>`;
       });
     }
-    if (gasWebAppUrl) fetchFromCloud();
+    if (gasWebAppUrl) fetchFromCloud(false);
     else setSyncStatus("", "Configura");
   </script>
 </body>
